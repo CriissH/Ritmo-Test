@@ -1,0 +1,19 @@
+{
+  "name": "Ritmo — entrenamiento personal",
+  "short_name": "Ritmo",
+  "description": "Rutina, registros y progreso personal, guardados en tu dispositivo.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f3",
+  "theme_color": "#122d2a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

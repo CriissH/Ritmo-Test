@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#122d2a">
+    <meta name="description" content="Una app personal para acompañar tus entrenamientos y hábitos saludables.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="%BASE_URL%foxlab-d1.css">
+    <title>Ritmo — entrenamiento personal</title>
+  </head>
+  <body>
+    <section id="profileOnboarding" class="profile-onboarding" role="dialog" aria-modal="true" aria-labelledby="profileOnboardingTitle" aria-describedby="profileOnboardingFoxText" hidden>
+      <div class="profile-onboarding-card">
+        <header class="profile-onboarding-header">
+          <div class="profile-onboarding-brand"><span class="profile-onboarding-mark" aria-hidden="true">🦊</span><span id="profileOnboardingTitle">Ritmo · Bienvenida</span></div>
+          <span id="profileOnboardingCounter" class="profile-onboarding-counter" aria-live="polite">Paso 1 de 4</span>
+          <div class="profile-onboarding-progress" role="progressbar" aria-label="Progreso del perfil inicial" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><span id="profileOnboardingProgress"></span></div>
+        </header>
+        <div class="profile-onboarding-intro">
+          <div id="profileOnboardingFox" class="profile-onboarding-fox" aria-hidden="true"></div>
+          <div class="profile-onboarding-speech">
+            <p id="profileOnboardingFoxTitle" class="eyebrow">¡Hola! Soy tu zorrito</p>
+            <p id="profileOnboardingFoxText">Contame cómo querés que te llamemos y armemos tu punto de partida.</p>
+          </div>
+        </div>
+        <div class="profile-onboarding-content">
+          <form id="profileOnboardingForm" novalidate>
+            <section class="profile-onboarding-step" data-onboarding-step="1">
+              <p class="eyebrow">TU PERFIL INICIAL</p>
+              <div class="profile-onboarding-grid profile-onboarding-name-fields">
+                <label class="field">¿Cómo te llamás?<input name="name" type="text" maxlength="60" autocomplete="given-name" placeholder="Ej: Lucas"></label>
+                <label class="field">¿Nombre del zorrito?<input name="foxName" type="text" maxlength="40" autocomplete="off" placeholder="Ej: Zoro"></label>
+              </div>
+              <div class="profile-onboarding-grid profile-onboarding-measure-fields">
+                <label class="field">Edad<input name="age" type="number" min="13" max="100" step="1" inputmode="numeric" placeholder="Años"></label>
+                <label class="field">Altura<input name="height" type="number" min="80" max="250" step="0.1" inputmode="decimal" placeholder="cm"></label>
+                <label class="field">Peso inicial<input name="initialWeight" type="number" min="1" max="500" step="0.1" inputmode="decimal" placeholder="kg"></label>
+              </div>
+              <p class="small muted profile-onboarding-note">Edad, altura y peso son opcionales. El peso, si lo anotás, se guarda como medición de hoy.</p>
+            </section>
+            <section class="profile-onboarding-step" data-onboarding-step="2" hidden>
+              <p id="profileActivityPrompt" class="eyebrow">¿CÓMO ES TU DÍA A DÍA?</p>
+              <div class="profile-onboarding-choice-list" role="radiogroup" aria-labelledby="profileActivityPrompt">
+                <label class="profile-onboarding-choice">
+                  <input type="radio" name="activityLevel" value="starting">
+                  <span class="profile-onboarding-choice-content"><span class="profile-onboarding-choice-icon" aria-hidden="true">🪑</span><span><strong>Estoy empezando</strong><small>O volviendo después de un tiempo.</small></span></span>
+                </label>
+                <label class="profile-onboarding-choice">
+                  <input type="radio" name="activityLevel" value="some">
+                  <span class="profile-onboarding-choice-content"><span class="profile-onboarding-choice-icon" aria-hidden="true">🚶</span><span><strong>Me muevo algunos días</strong><small>Caminatas o actividad suave.</small></span></span>
+                </label>
+                <label class="profile-onboarding-choice">
+                  <input type="radio" name="activityLevel" value="regular">
+                  <span class="profile-onboarding-choice-content"><span class="profile-onboarding-choice-icon" aria-hidden="true">🏃</span><span><strong>Entreno con regularidad</strong><small>Ya tengo una rutina semanal.</small></span></span>
+                </label>
+                <label class="profile-onboarding-choice">
+                  <input type="radio" name="activityLevel" value="frequent">
+                  <span class="profile-onboarding-choice-content"><span class="profile-onboarding-choice-icon" aria-hidden="true">🔥</span><span><strong>Tengo actividad frecuente</strong><small>Me muevo varios días por semana.</small></span></span>
+                </label>
+              </div>
+              <p class="small muted profile-onboarding-note">Podés dejar todas las opciones sin marcar; esta referencia no cambia tu rutina.</p>
+            </section>
+            <section class="profile-onboarding-step" data-onboarding-step="3" hidden>
+              <p id="profileGoalPrompt" class="eyebrow">¿QUÉ TE GUSTARÍA PRIORIZAR?</p>
+              <div class="profile-onboarding-goals" role="radiogroup" aria-labelledby="profileGoalPrompt">
+                <label class="profile-onboarding-goal">
+                  <input type="radio" name="goal" value="habit">
+                  <span><span aria-hidden="true">🌱</span><strong>Constancia</strong></span>
+                </label>
+                <label class="profile-onboarding-goal">
+                  <input type="radio" name="goal" value="strength">
+                  <span><span aria-hidden="true">💪</span><strong>Fuerza</strong></span>
+                </label>
+                <label class="profile-onboarding-goal">
+                  <input type="radio" name="goal" value="endurance">
+                  <span><span aria-hidden="true">🚴</span><strong>Resistencia</strong></span>
+                </label>
+                <label class="profile-onboarding-goal">
+                  <input type="radio" name="goal" value="mobility">
+                  <span><span aria-hidden="true">🧘</span><strong>Movilidad y bienestar</strong></span>
+                </label>
+              </div>
+              <div class="profile-onboarding-habits">
+                <div class="profile-onboarding-habit">
+                  <div class="profile-onboarding-range-heading"><span>Horas de sueño habituales</span><strong id="profileOnboardingSleepValue">Sin definir</strong></div>
+                  <input name="sleepReferenceHours" type="range" min="4" max="10" step="0.5" value="7" aria-label="Horas de sueño habituales">
+                  <label><input name="useSleepReferenceHours" type="checkbox"> Agregar como referencia</label>
+                </div>
+                <div class="profile-onboarding-habit">
+                  <div class="profile-onboarding-range-heading"><span>Días que te gustaría entrenar</span><strong id="profileOnboardingDaysValue">Sin definir</strong></div>
+                  <input name="daysPerWeek" type="range" min="1" max="7" step="1" value="3" aria-label="Días que te gustaría entrenar por semana">
+                  <label><input name="useDaysPerWeek" type="checkbox"> Agregar como referencia</label>
+                </div>
+              </div>
+              <p class="small muted profile-onboarding-note">Son preferencias personales: no generan una dieta ni modifican automáticamente tus rutinas.</p>
+            </section>
+            <section class="profile-onboarding-step" data-onboarding-step="4" hidden>
+              <p class="eyebrow">TU RESUMEN</p>
+              <div id="profileOnboardingSummary" class="profile-onboarding-summary" aria-live="polite"></div>
+              <p class="small muted profile-onboarding-note">Tu información queda en este dispositivo y se sincroniza con Firebase solo si conectás tu cuenta. Podés editarla o borrarla desde Perfil.</p>
+            </section>
+          </form>
+          <p id="profileOnboardingError" class="profile-onboarding-error" role="alert" hidden></p>
+        </div>
+        <footer class="profile-onboarding-footer">
+          <div class="profile-onboarding-actions">
+            <button id="profileOnboardingBack" class="button button-secondary" type="button" hidden>← Atrás</button>
+            <button id="profileOnboardingNext" class="button button-primary" type="button">Continuar →</button>
+          </div>
+          <button id="profileOnboardingSkip" class="text-button profile-onboarding-skip" type="button">Completar más tarde</button>
+        </footer>
+      </div>
+    </section>
+
+    <div id="appShell" class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#inicio" aria-label="Ritmo, inicio">
+          <span class="brand-mark" aria-hidden="true">r.</span>
+          <span>ritmo<span class="brand-period">.</span></span>
+        </a>
+        <div class="topbar-right">
+          <span class="privacy-chip"><span class="privacy-dot"></span> Datos privados</span>
+          <div id="foxAvatar" class="mascot-companion"></div>
+          <button class="icon-button" id="installButton" type="button" hidden aria-label="Instalar app" title="Instalar app">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="side-rail">
+          <nav class="main-nav" aria-label="Navegación principal">
+            <button class="nav-link active" type="button" data-page="inicio"><span class="nav-icon">⌂</span><span>Inicio</span></button>
+            <button class="nav-link" type="button" data-page="rutina"><span class="nav-icon">◷</span><span>Rutina</span></button>
+            <button class="nav-link" type="button" data-page="rutas"><span class="nav-icon">⌁</span><span>Rutas</span></button>
+            <button class="nav-link" type="button" data-page="historial"><span class="nav-icon">↗</span><span>Progreso</span></button>
+            <button class="nav-link" type="button" data-page="alimentacion"><span class="nav-icon">✳</span><span>Alimentación</span></button>
+            <button class="nav-link" type="button" data-page="clima"><span class="nav-icon">☼</span><span>Clima</span></button>
+            <button class="nav-link" type="button" data-page="perfil"><span class="nav-icon">◉</span><span>Perfil</span></button>
+          </nav>
+          <div class="rail-note">
+            <span class="rail-note-icon">✦</span>
+            <p>Un paso a la vez.<br><strong>Tu ritmo, tus reglas.</strong></p>
+          </div>
+        </aside>
+
+        <main class="content" id="mainContent">
+          <div id="appAlert" class="app-alert" role="alert" hidden></div>
+
+          <section class="page active" id="page-inicio" aria-labelledby="welcomeTitle">
+            <div class="welcome-row">
+              <div>
+                <p class="eyebrow" id="todayLabel"></p>
+                <h1 id="welcomeTitle" tabindex="-1">Hola, <span class="accent-text">vamos a tu ritmo.</span></h1>
+                <p class="lead">Un espacio simple para moverte, registrar y mirar tu progreso.</p>
+              </div>
+              <div class="sun-stamp" aria-hidden="true"><span>✳</span></div>
+            </div>
+
+            <div class="hero-card" id="hero-card">
+              <div class="hero-copy">
+                <div class="hero-meta-row"><span class="hero-kicker">HOY, A TU MANERA</span><span class="hero-status-pill" id="heroStatusPill"></span></div>
+                <h2>Lo importante es<br>seguir apareciendo.</h2>
+                <p id="homeHeroSubtitle">Tu rutina te espera. Ajustá los objetivos cuando lo necesites.</p>
+                <button class="button button-light" type="button" data-go="rutina"><span id="heroCtaText">Ver rutina</span><span aria-hidden="true">→</span></button>
+              </div>
+              <div class="hero-art" aria-hidden="true">
+                <div id="heroBgSvg" class="hero-bg-svg"></div>
+                <div id="heroFoxContainer" class="hero-fox-container"></div>
+              </div>
+            </div>
+
+            <article class="fox-status-card" id="foxStatusCard" aria-labelledby="foxStatusTitle">
+              <div id="foxStatusScene" class="fox-status-scene" aria-hidden="true"></div>
+              <div class="fox-status-content">
+                <div class="fox-status-heading"><p id="foxStatusCompanion" class="eyebrow">TU COMPAÑERO</p><span id="foxStatusMeta" class="fox-status-meta"></span></div>
+                <h2 id="foxStatusTitle">Acá estoy, a tu ritmo.</h2>
+                <p id="foxStatusSummary" aria-live="polite">Todavía no hay actividad registrada para mostrar.</p>
+                <div id="foxStatusDetails" class="fox-status-details"></div>
+                <div id="foxActivityControls" class="fox-activity-controls" role="group" aria-label="Controles de la actividad" hidden>
+                  <button class="button button-primary" id="foxRoutineStart" type="button" hidden>Iniciar</button>
+                  <button class="button button-secondary" id="foxActivityPause" type="button">Pausar</button>
+                  <button class="button button-primary" id="foxActivityResume" type="button" hidden>Reanudar</button>
+                  <button class="button button-danger" id="foxActivityFinish" type="button">Finalizar actividad</button>
+                  <button class="button button-secondary" id="foxRoutineCompleteSet" type="button" hidden>Completar serie</button>
+                  <button class="button button-secondary" id="foxRoutineSkip" type="button" hidden>Saltar ejercicio</button>
+                  <button class="button button-secondary" id="foxRoutineSkipRest" type="button" hidden>Saltar descanso</button>
+                  <button class="button button-secondary" id="foxRoutineExtendRest" type="button" hidden>＋30 s</button>
+                  <button class="button button-danger" id="foxRoutineCancel" type="button" hidden>Cancelar rutina</button>
+                  <button class="button button-primary" id="foxRoutineSave" type="button" hidden>Guardar entrenamiento <span aria-hidden="true">→</span></button>
+                  <button class="button button-secondary" id="foxRoutineClose" type="button" hidden>Cerrar</button>
+                </div>
+              </div>
+            </article>
+
+            <div class="section-heading">
+              <div><p class="eyebrow">LO QUE VIENE</p><h2>Próximos días</h2></div>
+              <button class="text-button" type="button" data-go="rutina">Ver semana <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="upcoming-days-list" id="upcomingDaysList"></div>
+
+            <div class="section-heading">
+              <div><p class="eyebrow">TU CAMINO</p><h2>Progreso que se siente</h2></div>
+              <button class="text-button" type="button" data-go="historial">Ver historial <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="stats-grid" id="homeStats"></div>
+
+            <article class="panel hydration-panel" id="hydrationPanel" aria-labelledby="hydrationTitle">
+              <div id="hydrationCardMount"></div>
+              <div id="waterGoalContainer" class="water-goal" hidden>
+                <div class="water-goal-heading"><span>Tu referencia personal</span><strong id="waterTargetLabel"></strong></div>
+                <p id="waterGoalMessage" class="small" aria-live="polite"></p>
+              </div>
+              <details class="water-settings">
+                <summary>Configurar mi referencia y botella</summary>
+                <form id="waterSettingsForm" class="water-settings-form">
+                  <label class="field">Referencia personal de agua (ml/día, opcional)<input id="waterTarget" name="targetMl" type="number" min="1" max="10000" step="1" inputmode="numeric" aria-describedby="waterSettingsHint"></label>
+                  <label class="field">Capacidad de botella y excedente (ml)<input id="waterBottleSize" name="bottleMl" type="number" min="100" max="5000" step="50" inputmode="numeric" required></label>
+                  <p id="waterSettingsHint" class="field-hint">Cargá una referencia solo si te la indicaron específicamente para agua. Si tu pauta es de líquidos totales, este contador no incluye otras bebidas ni el agua de los alimentos. Con una referencia, una botella la representa y cada icono extra usa esta capacidad; sin referencia, todos los iconos usan esta capacidad. No hay avisos para aumentar el consumo.</p>
+                  <button class="button button-secondary" type="submit">Guardar preferencias</button>
+                </form>
+              </details>
+              <details class="water-history">
+                <summary>Historial de hoy <span id="waterHistoryCount"></span></summary>
+                <ul id="waterTodayEntries" class="water-entry-list" aria-label="Registros de agua de hoy"></ul>
+              </details>
+            </article>
+
+            <article class="panel sleep-panel" aria-labelledby="sleepTitle">
+              <div id="sleep-card-preview" class="sleep-card">
+                <div class="sleep-card-heading">
+                  <div>
+                    <p id="sleep-card-kicker" class="sleep-card-kicker"></p>
+                    <h2 id="sleepTitle" class="sleep-card-title">Tu sueño</h2>
+                    <p class="sleep-card-description">Copiá la duración estimada que muestra Samsung Health; no se conecta automáticamente.</p>
+                  </div>
+                  <span class="sleep-card-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                  </span>
+                </div>
+
+                <div id="sleep-fox-stage" class="sleep-fox-stage" aria-live="polite">
+                  <div id="sleep-fox-avatar" class="sleep-fox-avatar" aria-hidden="true"></div>
+                  <div class="sleep-fox-copy">
+                    <span id="sleep-fox-pill" class="sleep-fox-pill"></span>
+                    <h3 id="sleep-fox-headline"></h3>
+                    <p id="sleep-fox-sub"></p>
+                  </div>
+                </div>
+                <div id="sleepTodaySummary" class="sleep-today-summary" aria-live="polite"></div>
+
+                <section class="sleep-history-preview" aria-labelledby="sleepHistoryPreviewTitle">
+                  <div class="sleep-history-preview-heading">
+                    <span id="sleepHistoryPreviewTitle">Últimos 5 días</span>
+                    <span id="sleep-history-avg" class="sleep-history-average"></span>
+                  </div>
+                  <div id="sleep-history-grid" class="sleep-history-grid" role="group" aria-label="Elegir un día del historial de sueño"></div>
+                </section>
+
+                <details class="sleep-history-details">
+                  <summary>Ver registros y opciones para borrar <span id="sleep-history-count"></span></summary>
+                  <ul id="sleepHistory" class="sleep-history" aria-label="Últimos registros de sueño"></ul>
+                </details>
+
+                <form id="sleepForm" class="sleep-form">
+                  <h3 class="sleep-form-title">Registrar sueño de hoy</h3>
+                  <div class="sleep-time-fields">
+                    <label class="field">Hora de acostarte (opcional)<input name="bedTime" type="time" step="60" autocomplete="off"></label>
+                    <label class="field">Hora de despertarte (opcional)<input name="wakeTime" type="time" step="60" autocomplete="off"></label>
+                  </div>
+                  <fieldset class="sleep-duration-fields">
+                    <legend>Duración de sueño según Samsung Health</legend>
+                    <label class="field">Horas<input name="sleepHours" type="number" min="0" max="24" step="1" inputmode="numeric" required></label>
+                    <label class="field">Minutos<input name="sleepMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" value="0" required></label>
+                  </fieldset>
+                  <p class="field-hint">Si ya hay un registro para hoy, al guardar se actualiza. La duración es una estimación del teléfono, no una medición clínica; el estado del zorro es solo visual.</p>
+                  <button class="button button-primary" type="submit">Guardar sueño</button>
+                </form>
+              </div>
+            </article>
+
+            <div class="home-bottom-grid">
+              <article class="panel today-panel">
+                <div class="panel-heading">
+                  <div><p class="eyebrow">PLAN DE HOY</p><h2>Tu rutina</h2></div>
+                  <span class="soft-icon">◷</span>
+                </div>
+                <div id="homeRoutinePreview"></div>
+                <button class="button button-secondary full-button" type="button" data-go="rutina">Ir a mi rutina <span aria-hidden="true">→</span></button>
+              </article>
+              <article class="panel quote-panel">
+                <span class="quote-mark" aria-hidden="true">“</span>
+                <p class="eyebrow">RECORDATORIO</p>
+                <blockquote>El progreso no siempre se mide. A veces, simplemente se nota en cómo te sentís.</blockquote>
+                <span class="quote-decoration" aria-hidden="true">✦</span>
+              </article>
+            </div>
+          </section>
+
+          <section class="page" id="page-rutina" aria-labelledby="routineTitle" hidden>
+            <div class="page-heading">
+              <div><p class="eyebrow">TU MOVIMIENTO</p><h1 id="routineTitle">Mis rutinas</h1><p class="lead">Elegí una rutina, registrá tus series o salí a entrenar al aire libre.</p></div>
+              <span class="heading-sticker" aria-hidden="true">✳</span>
+            </div>
+            <section class="panel weekly-routine-planner" aria-labelledby="weeklyRoutineTitle">
+              <div class="panel-heading weekly-routine-planner-heading">
+                <div><p class="eyebrow">TU SEMANA</p><h2 id="weeklyRoutineTitle">Planificador semanal</h2><p class="small">Elegí una rutina para cada día o marcá descanso. Cada zorrito refleja el plan de ese día.</p></div>
+                <span id="weeklyRoutineSummary" class="weekly-routine-summary">0/7 planificados</span>
+              </div>
+              <div id="weeklyRoutineDays" class="weekly-routine-days" role="group" aria-label="Elegir día de la semana"></div>
+              <div id="weeklyRoutineCarouselControls" class="weekly-routine-carousel-controls" hidden>
+                <button id="weeklyRoutinePrevious" class="weekly-routine-carousel-arrow" type="button" aria-label="Mostrar días anteriores" disabled><span aria-hidden="true">‹</span></button>
+                <div id="weeklyRoutinePages" class="weekly-routine-pages" role="group" aria-label="Páginas de días"></div>
+                <button id="weeklyRoutineNext" class="weekly-routine-carousel-arrow" type="button" aria-label="Mostrar más días"><span aria-hidden="true">›</span></button>
+              </div>
+              <div class="weekly-routine-editor">
+                <div class="weekly-routine-editor-copy">
+                  <p class="eyebrow">DÍA SELECCIONADO</p><h3 id="weeklyRoutineEditorLabel">Plan para hoy</h3>
+                  <p id="weeklyRoutineStatus" class="small weekly-routine-status" role="status" aria-live="polite"></p>
+                </div>
+                <label class="field">Plan del día
+                  <select id="weeklyRoutineAssignment">
+                    <option value="">Sin asignar</option>
+                    <option value="rest">Descanso</option>
+                  </select>
+                </label>
+                <label class="field">Horario del entrenamiento · opcional
+                  <input id="weeklyRoutineTime" type="time" disabled>
+                  <small>El zorrito calienta 15 min antes y queda impaciente 30 min después si todavía no empezaste.</small>
+                </label>
+              </div>
+            </section>
+            <section class="panel distance-tracker" aria-labelledby="distanceTitle">
+              <div class="panel-heading">
+                <div><p class="eyebrow">ACTIVIDAD AL AIRE LIBRE</p><h2 id="distanceTitle">Salir a entrenar</h2><p class="small">Elegí qué vas a hacer y, si querés, una ruta guardada. El GPS registrará el recorrido real que hagas.</p></div>
+                <span class="soft-icon" aria-hidden="true">⌁</span>
+              </div>
+              <div class="distance-session-fields">
+                <div class="field distance-activity-field">
+                  <span id="distanceActivityLabel">Tipo de actividad</span>
+                  <div id="distanceActivityOptions" class="distance-activity-options" role="radiogroup" aria-labelledby="distanceActivityLabel" aria-required="true"></div>
+                  <select id="distanceActivityType" required hidden aria-hidden="true" tabindex="-1">
+                    <option value="" disabled>Elegí una actividad</option>
+                    <option value="running" selected>Trote</option>
+                    <option value="walking">Caminata</option>
+                    <option value="cycling">Ciclismo</option>
+                  </select>
+                </div>
+                <label class="field">Ruta planificada · opcional
+                  <select id="distancePlannedRoute">
+                    <option value="">Salir sin ruta planificada</option>
+                  </select>
+                </label>
+              </div>
+              <div class="cardio-block-settings">
+                <label class="field">Distancia de cada bloque (km)
+                  <input id="distanceBlockDistanceKm" type="number" min="0.1" max="100" step="0.1" value="1" inputmode="decimal">
+                </label>
+                <p id="distanceBlockSettingHint" class="small">La voz te avisa al completar cada bloque con la distancia acumulada y el ritmo del tramo. Se guarda para tus próximas salidas.</p>
+              </div>
+              <p id="distancePlannedRouteHint" class="small distance-route-hint">Podés salir sin ruta; igual se guardará el recorrido GPS real.</p>
+              <div class="gps-tracker">
+                <div class="gps-metrics">
+                  <div class="gps-metric"><span>Distancia</span><strong id="distanceGpsReadout">0,00 km</strong></div>
+                  <div class="gps-metric"><span>Tiempo</span><strong id="distanceGpsDuration">0:00</strong></div>
+                  <div class="gps-metric"><span>Ritmo medio</span><strong id="distanceGpsPace">—</strong></div>
+                  <div class="gps-metric"><span>Velocidad media</span><strong id="distanceGpsAverageSpeed">—</strong></div>
+                  <div class="gps-metric"><span>Velocidad actual</span><strong id="distanceGpsCurrentSpeed">—</strong></div>
+                  <div class="gps-metric"><span>Calorías activas aprox.</span><strong id="distanceGpsCalories">—</strong></div>
+                </div>
+                <p id="distanceGpsCaloriesHint" class="small gps-calorie-note">Estimación orientativa según duración, ritmo medio y tu última medición de peso. Sin peso en Progreso, no se calcula. Intensidades: <a href="https://pacompendium.com/running/" target="_blank" rel="noreferrer">trote</a>, <a href="https://pacompendium.com/walking/" target="_blank" rel="noreferrer">caminata</a>, <a href="https://pacompendium.com/bicycling/" target="_blank" rel="noreferrer">ciclismo</a> (Compendium 2024).</p>
+                <span id="distanceGpsStatus" class="gps-status" role="status" aria-live="polite">Al iniciar la salida, el GPS guardará el camino que hagas.</span>
+                <span id="distanceGpsBlockStatus" class="gps-block-status" role="status" aria-live="polite"></span>
+                <div class="gps-actions">
+                  <button class="button button-primary" type="button" id="distanceGpsStart">Iniciar salida GPS</button>
+                  <button class="button button-secondary" type="button" id="distanceGpsPause" hidden>Pausar</button>
+                  <button class="button button-secondary" type="button" id="distanceGpsFinish" hidden>Guardar recorrido</button>
+                  <button class="text-button distance-cancel" type="button" id="distanceGpsCancel" hidden>Descartar</button>
+                </div>
+              </div>
+              <p class="privacy-note distance-privacy">El GPS requiere permiso y HTTPS o localhost. La orientación del teléfono es opcional y solo se usa durante la salida; el navegador puede pedir permiso. La ruta queda solo en este dispositivo; Firebase sincroniza actividad, distancia, duración, estimación de calorías y el RPE opcional. Al ver el mapa, OpenFreeMap recibe solicitudes de mosaicos de la zona aproximada; los datos cartográficos son de OpenStreetMap. Mantené la app abierta para medir.</p>
+              <details class="manual-distance-details">
+                <summary>Cargar distancia manual (sin GPS)</summary>
+                <p class="small">Este registro guarda distancia y duración, pero no un recorrido en el mapa. Para estimar calorías, completá la duración; también se necesita una medición de peso en Progreso.</p>
+                <form id="distanceManualForm" class="distance-manual-form">
+                  <label class="field">Distancia (km)<input name="distanceKm" type="number" min="0.01" max="10000" step="0.01" inputmode="decimal" placeholder="Ej. 3,5" required></label>
+                  <label class="field">Duración en minutos · opcional<input name="durationMinutes" type="number" min="1" max="1440" step="1" inputmode="numeric" placeholder="Ej. 35"></label>
+                  <button class="button button-secondary" type="submit">Guardar registro manual</button>
+                </form>
+              </details>
+              <div class="distance-map-panel">
+                <div class="distance-map-heading">
+                  <div><p class="eyebrow">VISTA PREVIA / RECORRIDO</p><p id="distanceMapCaption" class="distance-map-caption">Elegí una ruta guardada (la planificás en Rutas) para verla acá o iniciá la salida GPS para registrar tu recorrido real.</p></div>
+                  <button class="button button-secondary" type="button" id="centerDistanceMap">Centrar en mi ubicación</button>
+                </div>
+                <div id="distanceMap" role="region" aria-label="Vista previa de ruta y mapa del recorrido GPS"></div>
+                <p class="small distance-map-note">La flecha indica hacia dónde apunta el teléfono cuando el navegador permite usar su orientación. El mapa base necesita conexión. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>.</p>
+              </div>
+            </section>
+            <section class="panel routine-builder" aria-labelledby="createRoutineTitle">
+              <div class="panel-heading routine-builder-heading">
+                <div><p class="eyebrow">ENTRENAMIENTO</p><h2 id="createRoutineTitle">Rutinas de entrenamiento</h2><p class="small">Guardá rutinas distintas con sus propios ejercicios, series, objetivos y descansos.</p></div>
+                <div class="routine-builder-actions">
+                  <button class="button button-primary" type="button" id="startRoutineActivity">Iniciar actividad</button>
+                </div>
+              </div>
+              <details class="routine-management" id="routineManagementDisclosure">
+                <summary class="routine-management-summary">
+                  <span>Crear o administrar rutinas</span>
+                  <span class="routine-management-current"><strong id="routineManagerCurrentName"></strong><span id="routineManagerCount"></span></span>
+                </summary>
+                <div class="routine-toolbar">
+                  <label class="field routine-selector-field">Rutinas guardadas
+                    <select id="routineSelector" aria-label="Seleccionar rutina"></select>
+                  </label>
+                  <label class="field">Modo de ejecución
+                    <select id="routineExecutionMode">
+                      <option value="per_set">Por serie (predeterminado)</option>
+                      <option value="per_exercise">Por ejercicio</option>
+                    </select>
+                  </label>
+                  <form id="routineNameForm" class="routine-name-form">
+                    <label class="field">Nombre de la rutina seleccionada
+                      <input id="routineName" name="name" maxlength="60" required>
+                    </label>
+                    <button class="button button-secondary" type="submit">Guardar nombre</button>
+                  </form>
+                  <div class="routine-management-actions">
+                    <button class="button button-secondary" type="button" id="createRoutine">＋ Nueva rutina</button>
+                    <button class="text-button" type="button" id="deleteRoutine">Eliminar rutina</button>
+                  </div>
+                </div>
+              </details>
+              <section class="routine-activity-panel" id="routineActivityPanel" aria-label="Actividad de rutina en curso" hidden>
+                <div class="routine-activity-info">
+                  <p class="eyebrow" id="routineActivityEyebrow">RUTINA LISTA</p>
+                  <h3 id="routineActivityExercise"></h3>
+                  <p class="small" id="routineActivityProgress"></p>
+                </div>
+                <div class="routine-activity-clock">
+                  <span id="routineActivityClockLabel">Preparación</span>
+                  <strong id="routineActivityTimer">0:00</strong>
+                </div>
+                <p class="routine-activity-status" id="routineActivityStatus" role="status" aria-live="polite"></p>
+                <div class="routine-activity-actions">
+                  <button class="button button-primary" type="button" id="routineActivityStart">Iniciar</button>
+                  <button class="button button-secondary" type="button" id="routineActivityPause">Pausar</button>
+                  <button class="button button-secondary" type="button" id="routineActivityResume" hidden>Reanudar</button>
+                  <button class="button button-secondary" type="button" id="routineActivityCompleteSet" hidden>Completar serie</button>
+                  <button class="button button-secondary" type="button" id="routineActivitySkip">Saltar ejercicio</button>
+                  <button class="button button-secondary" type="button" id="routineActivitySkipRest" hidden>Saltar descanso</button>
+                  <button class="button button-secondary" type="button" id="routineActivityExtendRest" hidden>＋30 s</button>
+                  <button class="text-button" type="button" id="routineActivityCancel">Cancelar rutina</button>
+                  <button class="button button-secondary" type="button" id="routineActivityClose" hidden>Cerrar actividad</button>
+                </div>
+              </section>
+              <details class="routine-exercises-disclosure" id="routineExercisesDisclosure" open>
+                <summary class="routine-exercises-summary">
+                  <span class="routine-summary-copy"><span class="eyebrow">RUTINA SELECCIONADA</span><span class="routine-summary" id="routineSummary"></span></span>
+                  <span class="routine-disclosure-label">Mostrar u ocultar ejercicios</span>
+                </summary>
+                <div class="routine-exercises-content">
+                  <div class="routine-exercises-toolbar">
+                    <p class="small">Solo ves los ejercicios de la rutina seleccionada.</p>
+                    <button class="button button-secondary" type="button" id="showExerciseForm">＋ Agregar ejercicio</button>
+                  </div>
+                  <form class="add-exercise-form panel" id="exerciseForm" hidden>
+                    <div class="form-heading"><div><p class="eyebrow">PERSONALIZÁ</p><h2>Nuevo ejercicio</h2></div><button class="icon-button close-form" type="button" id="hideExerciseForm" aria-label="Cerrar formulario">×</button></div>
+                    <div class="form-grid">
+                      <label class="field field-wide">Nombre del ejercicio<input name="name" required maxlength="60" placeholder="Ej. Remo con mancuerna"></label>
+                      <label class="field field-wide">Descripción del ejercicio (opcional)<textarea name="description" rows="3" maxlength="500" placeholder="Qué hacer, qué cuidar o cómo realizarlo."></textarea></label>
+                      <label class="field">Tipo de ejercicio<select name="category"><option value="effective">Serie efectiva</option><option value="warmup">Entrada en calor / movilidad</option></select></label>
+                      <label class="field">Series<input name="sets" type="number" min="1" max="20" value="3" required></label>
+                      <label class="field">Duración u objetivo por serie<input name="goal" type="number" min="0.1" step="any" value="10" required></label>
+                      <label class="field">Unidad<select name="unit"><option value="reps">Repeticiones</option><option value="seconds">Segundos</option><option value="minutes">Minutos</option><option value="km">Kilómetros</option></select></label>
+                      <label class="field">Descanso entre series (seg)<input name="restBetweenSets" type="number" min="0" max="3600" value="60" required></label>
+                      <label class="field">Descanso entre ejercicios (seg)<input name="restBetweenExercises" type="number" min="0" max="3600" value="120" required></label>
+                    </div>
+                    <div class="form-actions"><span class="field-hint">Segundos y minutos cronometran cada serie; repeticiones y kilómetros se completan manualmente. Podés cambiar los objetivos cuando quieras.</span><button class="button button-primary" type="submit">Guardar ejercicio</button></div>
+                  </form>
+                  <div id="routineList" class="routine-list"></div>
+                </div>
+              </details>
+            </section>
+          </section>
+
+          <section class="page" id="page-rutas" aria-labelledby="routesTitle" hidden>
+            <div class="page-heading">
+              <div><p class="eyebrow">TU CAMINO</p><h1 id="routesTitle">Mis rutas</h1><p class="lead">Planificá recorridos por calles o a mano y guardalos para usarlos cuando salgas a entrenar.</p></div>
+              <span class="heading-sticker" aria-hidden="true">⌁</span>
+            </div>
+            <section class="panel route-planner-disclosure route-planner-panel" id="routePlannerPanel" aria-labelledby="routePlannerTitle">
+              <div class="route-planner-disclosure-summary">
+                <div><p class="eyebrow">PLANIFICACIÓN</p><h2 id="routePlannerTitle">Planificar una ruta</h2><p class="small">Elegí un método, marcá el recorrido en el mapa y guardalo para otra salida.</p></div>
+              </div>
+              <div class="route-planner">
+                <div class="route-planner-fields">
+                  <label class="field">Nombre de la ruta<input id="plannedRouteName" maxlength="60" placeholder="Ej. Vuelta por el parque"></label>
+                  <label class="field">Actividad
+                    <select id="routePlannerActivity"><option value="walking" selected>Caminata</option><option value="running">Trote</option><option value="cycling">Ciclismo</option></select>
+                  </label>
+                  <label class="field">Disponible para
+                    <select id="routePlannerActivityScope"><option value="activity" selected>Actividad elegida</option><option value="any">Cualquier actividad</option></select>
+                    <small>En rutas por calles, la actividad elegida arriba define cómo se calcula.</small>
+                  </label>
+                  <label class="field">Método
+                    <select id="routePlannerMode"><option value="streets">Por calles (recomendado)</option><option value="draw">A mano (línea recta)</option></select>
+                  </label>
+                </div>
+                <p id="routePlannerModeHint" class="route-planner-hint">Por calles: elegí un inicio y un destino. Podés sumar puntos de referencia y revisar alternativas.</p>
+                <div id="routePlannerStreetControls" class="route-planner-flow">
+                  <div id="routePlannerOriginStep" class="route-planner-step">
+                    <span class="route-planner-step-number">1</span>
+                    <div class="route-planner-step-copy"><strong>Elegí el inicio</strong><small>Tocá el botón y después el punto en el mapa.</small></div>
+                    <button class="button button-secondary" type="button" id="routePlannerChooseOrigin">Elegir inicio</button>
+                  </div>
+                  <div id="routePlannerDestinationStep" class="route-planner-step" hidden>
+                    <span class="route-planner-step-number">2</span>
+                    <div class="route-planner-step-copy"><strong>Elegí el destino</strong><small>La ruta se calculará siguiendo calles.</small></div>
+                    <button class="button button-secondary" type="button" id="routePlannerChooseDestination" disabled>Elegir destino</button>
+                  </div>
+                  <div id="routePlannerWaypointGroup" class="route-planner-substep" hidden>
+                    <div class="route-planner-substep-copy"><strong>Puntos de referencia</strong><small>Opcional · agregalos en el orden por donde querés pasar.</small></div>
+                    <div class="route-planner-actions">
+                      <button class="button button-secondary" type="button" id="routePlannerAddWaypoint" disabled>Agregar referencia</button>
+                      <button class="button button-secondary" type="button" id="routePlannerUndoWaypoint" disabled>Quitar última referencia</button>
+                    </div>
+                  </div>
+                  <label id="routePlannerLoopGroup" class="route-planner-loop" hidden><input id="routePlannerLoop" type="checkbox" disabled><span>Cerrar el recorrido volviendo al inicio</span></label>
+                  <div class="route-planner-actions route-planner-main-actions">
+                    <button class="button button-primary" type="button" id="routePlannerCalculate" disabled hidden>Calcular recorrido</button>
+                    <button class="button button-secondary" type="button" id="routePlannerSaveStreets" disabled hidden>Guardar ruta</button>
+                    <button class="button button-secondary" type="button" id="routePlannerClearStreet" hidden>Empezar de nuevo</button>
+                  </div>
+                </div>
+                <div id="routePlannerDrawControls" class="route-planner-flow" hidden>
+                  <div class="route-planner-draw-guide"><strong>Dibujá el camino en el mapa</strong><p>Marcá varios puntos. Se unirán en línea recta; este método no busca calles.</p></div>
+                  <div class="route-planner-actions">
+                    <button class="button button-primary" type="button" id="routePlannerStartDraw">Empezar a dibujar</button>
+                    <button class="button button-secondary" type="button" id="routePlannerUndo" disabled hidden>Deshacer punto</button>
+                    <button class="button button-secondary" type="button" id="routePlannerClear" hidden>Limpiar trazado</button>
+                    <button class="button button-secondary" type="button" id="routePlannerSaveDraw" disabled hidden>Guardar ruta</button>
+                  </div>
+                </div>
+                <div class="route-planner-map-panel">
+                  <div class="distance-map-heading">
+                    <div><p class="eyebrow">TU RECORRIDO</p><p id="routePlannerMapCaption" class="distance-map-caption">Marcá el inicio y el destino en el mapa.</p></div>
+                    <button class="button button-secondary" type="button" id="centerRoutePlannerMap">Centrar en mi ubicación</button>
+                  </div>
+                  <p id="routePlannerStatus" class="route-planner-status" role="status" aria-live="polite">Primero elegí el inicio; después tocá ese lugar en el mapa.</p>
+                  <div id="routePlannerMap" role="region" aria-label="Mapa para planificar una ruta"></div>
+                  <p id="routePlannerEstimate" class="route-planner-estimate" aria-live="polite"></p>
+                  <ol id="routePlannerStops" class="route-planner-stops" aria-label="Puntos de la ruta" hidden></ol>
+                  <div id="routePlannerOptions" class="route-planner-options" role="group" aria-label="Alternativas de recorrido" hidden></div>
+                  <p class="small distance-map-note">El mapa base necesita conexión. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>.</p>
+                </div>
+                <p class="small route-planner-privacy">Las rutas se guardan solo en este dispositivo. Para calcular por calles se envían los puntos elegidos al servicio público Valhalla; revisá el recorrido y las condiciones antes de salir.</p>
+                <div class="route-planner-saved"><div><p class="eyebrow">TUS RECORRIDOS</p><h3>Rutas guardadas</h3></div><div id="plannedRouteList" class="planned-route-list"></div></div>
+              </div>
+            </section>
+          </section>
+
+          <section class="page" id="page-historial" aria-labelledby="historyTitle" hidden>
+            <div class="page-heading">
+              <div><p class="eyebrow">CADA PASO CUENTA</p><h1 id="historyTitle">Tu progreso</h1><p class="lead">Mirá tu constancia y cómo evolucionan tus ejercicios.</p></div>
+              <span class="heading-sticker" aria-hidden="true">↗</span>
+            </div>
+            <div class="stats-grid history-stats" id="historyStats"></div>
+            <article class="panel distance-history-panel">
+              <div class="panel-heading">
+                <div><p class="eyebrow">RECORRIDOS</p><h2>Distancia registrada</h2></div>
+                <div class="distance-month"><span>Este mes</span><strong id="distanceMonthTotal">0,00 km</strong></div>
+              </div>
+              <p class="small distance-history-privacy">Las rutas GPS guardadas se quedan en este dispositivo; Firebase sincroniza actividad, distancia, duración, estimación de calorías y RPE opcional. Las calorías activas son aproximadas, se calculan con el ritmo y la última medición de peso, y no son una medición directa. Referencia de intensidades: <a href="https://pacompendium.com/walking/" target="_blank" rel="noreferrer">caminata</a>, <a href="https://pacompendium.com/running/" target="_blank" rel="noreferrer">trote</a> y <a href="https://pacompendium.com/bicycling/" target="_blank" rel="noreferrer">ciclismo</a> (Compendium 2024).</p>
+              <div id="distanceHistory"></div>
+            </article>
+            <article class="panel chart-panel">
+              <div class="panel-heading history-chart-heading"><div><p class="eyebrow">EVOLUCIÓN</p><h2 id="chartTitle">Elegí un ejercicio</h2></div><label class="field select-field">Ejercicio<select id="historyExercise"></select></label></div>
+              <div id="exerciseChart" class="chart-area"></div>
+              <p class="chart-caption" id="chartCaption"></p>
+              <div id="exerciseLog" class="exercise-log"></div>
+            </article>
+            <div class="history-bottom-grid">
+              <article class="panel">
+                <div class="panel-heading"><div><p class="eyebrow">MARCAS PERSONALES</p><h2>Un ejercicio a la vez</h2></div><span class="soft-icon">✦</span></div>
+                <div id="personalRecords"></div>
+              </article>
+              <article class="panel">
+                <div class="panel-heading"><div><p class="eyebrow">ACTIVIDAD</p><h2>Entrenamientos recientes</h2></div><span class="soft-icon">◷</span></div>
+                <div id="workoutHistory"></div>
+              </article>
+              <article class="panel weight-panel">
+                <div class="panel-heading"><div><p class="eyebrow">OPCIONAL</p><h2>Mediciones corporales</h2></div><span class="soft-icon">＋</span></div>
+                <p class="muted small">El peso es un dato independiente; no define tu progreso.</p>
+                <form id="weightForm" class="inline-form">
+                  <label class="field">Peso (kg)<input name="weight" type="number" min="1" max="500" step="0.1" required placeholder="Ej. 68.5"></label>
+                  <button class="button button-secondary" type="submit">Registrar</button>
+                </form>
+                <div id="weightHistory"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="page" id="page-alimentacion" aria-labelledby="foodTitle" hidden>
+            <div class="page-heading">
+              <div><p class="eyebrow">APRENDER SIN REGLAS RÍGIDAS</p><h1 id="foodTitle">Alimentación, <span class="accent-text">en equilibrio.</span></h1><p class="lead">Ideas generales para entender qué aporta cada grupo. No es una dieta ni un plan personalizado.</p></div>
+              <span class="heading-sticker food-sticker" aria-hidden="true">✿</span>
+            </div>
+            <div class="food-intro panel"><span class="food-intro-icon" aria-hidden="true">✳</span><div><h2>No hay alimentos “buenos” o “malos”.</h2><p>La variedad y el contexto importan. Podés combinar alimentos de distintos grupos de formas que te resulten ricas y posibles.</p></div></div>
+            <section class="panel monthly-shopping" aria-labelledby="shoppingTitle">
+              <div class="panel-heading"><div><p class="eyebrow">COMPRAS DEL MES</p><h2 id="shoppingTitle">Ingredientes y presupuesto</h2><p id="shoppingMonthDescription" class="muted small"></p></div><span id="monthlyEstimatedTotal" class="shopping-total"></span></div>
+              <div id="monthlyShoppingList" class="monthly-shopping-list"></div>
+            </section>
+            <section class="panel meal-planner" aria-labelledby="mealPlannerTitle">
+              <div class="panel-heading"><div><p class="eyebrow">ORGANIZÁ TU MES</p><h2 id="mealPlannerTitle">Calendario de comidas</h2><p class="muted small">Elegí preparaciones guardadas y porciones. El calendario queda plegado hasta que lo abras.</p></div><span class="soft-icon">▦</span></div>
+              <details class="meal-calendar-disclosure" id="mealCalendarDisclosure">
+                <summary><span><strong id="mealDisclosureMonth"></strong><small>Ver calendario y planificar comidas</small></span><span class="disclosure-chevron" aria-hidden="true">⌄</span></summary>
+                <div class="meal-calendar-content">
+                  <div class="meal-month-toolbar">
+                    <button class="icon-button month-arrow" type="button" id="previousMealMonth" aria-label="Mes anterior">‹</button>
+                    <h3 id="mealMonthLabel"></h3>
+                    <button class="button button-secondary month-today" type="button" id="todayMealMonth">Hoy</button>
+                    <button class="icon-button month-arrow" type="button" id="nextMealMonth" aria-label="Mes siguiente">›</button>
+                  </div>
+                  <div class="meal-calendar-weekdays" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+                  <div class="meal-calendar" id="mealCalendar" role="group" aria-label="Días del mes"></div>
+                  <div class="meal-day-editor">
+                    <div class="meal-day-heading"><div><p class="eyebrow">TU PLAN PARA</p><h3 id="selectedMealDate"></h3></div><span id="mealDayStatus" class="meal-day-status"></span></div>
+                    <form id="mealPlanForm">
+                      <div class="meal-fields">
+                        <div class="meal-slot"><label class="field">Desayuno<select name="recipe-breakfast"></select></label><label class="field servings-field">Porciones<input name="servings-breakfast" type="number" min="0.5" step="0.5" value="1"></label><label class="field slot-note">Otra nota (opcional)<textarea name="breakfast" maxlength="500" placeholder="Anotá una idea, si querés"></textarea></label></div>
+                        <div class="meal-slot"><label class="field">Almuerzo<select name="recipe-lunch"></select></label><label class="field servings-field">Porciones<input name="servings-lunch" type="number" min="0.5" step="0.5" value="1"></label><label class="field slot-note">Otra nota (opcional)<textarea name="lunch" maxlength="500" placeholder="Anotá una idea, si querés"></textarea></label></div>
+                        <div class="meal-slot"><label class="field">Merienda<select name="recipe-snack"></select></label><label class="field servings-field">Porciones<input name="servings-snack" type="number" min="0.5" step="0.5" value="1"></label><label class="field slot-note">Otra nota (opcional)<textarea name="snack" maxlength="500" placeholder="Anotá una idea, si querés"></textarea></label></div>
+                        <div class="meal-slot"><label class="field">Cena<select name="recipe-dinner"></select></label><label class="field servings-field">Porciones<input name="servings-dinner" type="number" min="0.5" step="0.5" value="1"></label><label class="field slot-note">Otra nota (opcional)<textarea name="dinner" maxlength="500" placeholder="Anotá una idea, si querés"></textarea></label></div>
+                      </div>
+                      <div class="meal-save-row"><p class="field-hint">El cálculo mensual usa las porciones, cantidades y envases que cargues. Tus notas libres no se suman a las compras.</p><button class="button button-primary" type="submit">Guardar este día</button></div>
+                    </form>
+                  </div>
+                </div>
+              </details>
+            </section>
+            <section class="panel ingredient-catalog" aria-labelledby="ingredientTitle">
+              <details id="ingredientCatalogDisclosure">
+                <summary class="catalog-summary"><span><span class="eyebrow">TUS PRODUCTOS</span><strong id="ingredientTitle">Productos, ingredientes y envases</strong><small>Cargá el precio y, si querés, la información nutricional del rótulo.</small></span><span class="disclosure-chevron" aria-hidden="true">⌄</span></summary>
+                <form id="ingredientForm" class="compact-form">
+                  <input name="ingredientId" type="hidden">
+                  <div class="ingredient-form-grid">
+                    <label class="field">Ingrediente<input name="name" maxlength="80" required placeholder="Ej. lentejas"></label>
+                    <label class="field">Medida base<select name="unit"><option value="g">Peso (gramos)</option><option value="ml">Volumen (mililitros)</option><option value="unidad">Unidades</option></select></label>
+                    <label class="field">Contenido del envase<input name="packageSize" type="number" min="0.01" step="any" required placeholder="Ej. 1000"></label>
+                    <label class="field">Precio del envase (ARS)<input name="packagePrice" type="number" min="0" step="0.01" required placeholder="Ej. 2500"></label>
+                  </div>
+                  <fieldset class="nutrition-fieldset">
+                    <legend>Información nutricional del rótulo (opcional)</legend>
+                    <p class="field-hint">Copiá los valores del envase para una cantidad y unidad concretas; por ejemplo, indicá si la soja texturizada está seca o hidratada. No se completan valores estimados.</p>
+                    <div class="nutrition-input-grid">
+                      <label class="field">Valores por<input name="nutritionBasisAmount" type="number" min="0.1" step="any" value="100" placeholder="Ej. 100"></label>
+                      <label class="field">Unidad<select name="nutritionBasisUnit"><option value="g">gramos</option><option value="ml">mililitros</option></select></label>
+                      <label class="field">Energía (kcal)<input name="energyKcal" type="number" min="0" step="any" placeholder="Ej. 330"></label>
+                      <label class="field">Proteínas (g)<input name="proteinG" type="number" min="0" step="any" placeholder="Ej. 50"></label>
+                      <label class="field">Carbohidratos (g)<input name="carbsG" type="number" min="0" step="any"></label>
+                      <label class="field">Grasas (g)<input name="fatG" type="number" min="0" step="any"></label>
+                      <label class="field">Fibra (g)<input name="fiberG" type="number" min="0" step="any"></label>
+                      <label class="field">Sodio (mg)<input name="sodiumMg" type="number" min="0" step="any"></label>
+                      <label class="field">Porción del envase (opcional)<input name="servingAmount" type="number" min="0.1" step="any" placeholder="Ej. 50"></label>
+                      <label class="field field-wide">Presentación o preparación (opcional)<input name="nutritionNote" maxlength="100" placeholder="Ej. seca, antes de hidratar"></label>
+                    </div>
+                  </fieldset>
+                  <p class="field-hint">Usá gramos, mililitros o unidades: 1 kg = 1000 g y 1 L = 1000 ml. El precio es editable y se comparte entre tus preparaciones.</p>
+                  <div class="form-actions"><button class="button button-primary" type="submit" id="ingredientSubmit">Guardar ingrediente</button><button class="button button-secondary" type="button" id="cancelIngredientEdit" hidden>Cancelar edición</button></div>
+                </form>
+                <div id="ingredientList" class="catalog-list"></div>
+              </details>
+            </section>
+            <section class="panel portion-calculator" aria-labelledby="portionTitle">
+              <div class="panel-heading"><div><p class="eyebrow">DATOS DEL RÓTULO</p><h2 id="portionTitle">Calculadora de porciones</h2><p class="muted small">Elegí un producto guardado y probá distintas cantidades para ver sus nutrientes.</p></div><span class="soft-icon">⚖</span></div>
+              <form id="portionCalculatorForm" class="portion-form">
+                <label class="field">Producto<select id="portionProduct" required></select></label>
+                <label class="field">Cantidad a calcular<input id="portionAmount" type="number" min="0.1" step="any" required disabled placeholder="Ej. 50"></label>
+                <span id="portionUnit" class="portion-unit"></span>
+                <button class="button button-primary" id="calculatePortion" type="submit" disabled>Calcular</button>
+              </form>
+              <p id="portionContext" class="field-hint">Primero cargá los datos de un producto desde “Ingredientes y envases”.</p>
+              <div id="portionResult" class="portion-result" aria-live="polite"></div>
+              <p class="portion-disclaimer">La calculadora solo escala los datos que copiaste del rótulo; no indica una porción ideal ni reemplaza orientación profesional.</p>
+            </section>
+            <section class="panel recipe-catalog" aria-labelledby="recipeTitle">
+              <div class="panel-heading"><div><p class="eyebrow">TUS COMIDAS</p><h2 id="recipeTitle">Preparaciones guardadas</h2><p class="muted small">Armá una receta con sus ingredientes y cuántas porciones rinde.</p></div><span class="soft-icon">✳</span></div>
+              <form id="recipeForm" class="compact-form">
+                <input name="recipeId" type="hidden">
+                <div class="recipe-main-fields">
+                  <label class="field">Nombre de la preparación<input name="name" maxlength="100" required placeholder="Ej. Guiso de lentejas"></label>
+                  <label class="field">Rinde (porciones)<input name="servings" type="number" min="0.5" step="0.5" required value="2"></label>
+                </div>
+                <div class="recipe-ingredients-heading"><h3>Ingredientes</h3><button class="button button-secondary" id="addRecipeIngredient" type="button">＋ Agregar ingrediente</button></div>
+                <div id="recipeIngredients" class="recipe-ingredients"></div>
+                <p class="field-hint">Primero cargá tus ingredientes y el precio de sus envases en el apartado anterior.</p>
+                <div class="form-actions"><button class="button button-primary" type="submit" id="recipeSubmit">Guardar preparación</button><button class="button button-secondary" type="button" id="cancelRecipeEdit" hidden>Cancelar edición</button></div>
+              </form>
+              <div id="recipeList" class="catalog-list"></div>
+            </section>
+            <div class="nutrient-grid">
+              <article class="nutrient-card nutrient-carbs"><span class="nutrient-number">01</span><span class="nutrient-icon">⌁</span><h2>Carbohidratos</h2><p>Son una fuente de energía. Aparecen en cereales, papa, batata, frutas y legumbres.</p><span class="food-example">Arroz + verduras + lentejas</span></article>
+              <article class="nutrient-card nutrient-protein"><span class="nutrient-number">02</span><span class="nutrient-icon">✳</span><h2>Proteínas</h2><p>Participan en la formación y reparación de tejidos. Hay opciones animales y vegetales.</p><span class="food-example">Huevo, legumbres, pescado o tofu</span></article>
+              <article class="nutrient-card nutrient-fats"><span class="nutrient-number">03</span><span class="nutrient-icon">◉</span><h2>Grasas</h2><p>También cumplen funciones importantes. Se encuentran, entre otros, en palta, semillas y aceites.</p><span class="food-example">Frutos secos o aceite en una comida</span></article>
+              <article class="nutrient-card nutrient-fiber"><span class="nutrient-number">04</span><span class="nutrient-icon">❋</span><h2>Fibra</h2><p>Está en alimentos vegetales como frutas, verduras, legumbres y granos integrales.</p><span class="food-example">Fruta + avena o legumbres</span></article>
+              <article class="nutrient-card nutrient-vitamins"><span class="nutrient-number">05</span><span class="nutrient-icon">✿</span><h2>Vitaminas y minerales</h2><p>Son nutrientes que el cuerpo necesita en distintas cantidades. Una alimentación variada ayuda a incluirlos.</p><span class="food-example">Verduras y frutas de varios colores</span></article>
+              <article class="nutrient-card nutrient-water"><span class="nutrient-number">06</span><span class="nutrient-icon">◌</span><h2>Agua</h2><p>Es necesaria para el funcionamiento del cuerpo. Tener agua disponible puede ayudar a recordar tomar.</p><span class="food-example">Agua durante el día, según tu necesidad</span></article>
+            </div>
+            <article class="panel balanced-meal">
+              <div class="balanced-art" aria-hidden="true"><span>🥬</span><span>🥔</span><span>🫘</span><span>🍊</span></div>
+              <div><p class="eyebrow">UNA IDEA, NO UNA FÓRMULA</p><h2>Una combinación posible</h2><p>Un plato con verduras, arroz y porotos puede reunir fibra, carbohidratos y proteínas. Hay muchas alternativas; no hace falta que cada comida sea perfecta.</p></div>
+            </article>
+            <article class="panel satiety-panel">
+              <p class="eyebrow">IDEAS GENERALES</p>
+              <h2>Algunas ideas para la saciedad</h2>
+              <ul>
+                <li>Combinar una fuente de proteínas con alimentos con fibra —como legumbres, verduras, frutas o cereales integrales— puede hacer que una comida resulte más satisfactoria.</li>
+                <li>Comer con calma y hacer una pausa ayuda a registrar cómo te sentís; el hambre y la saciedad varían entre personas y momentos.</li>
+                <li>Si una preparación queda poco completa para vos, podés combinarla con otros alimentos que disfrutes; no hace falta prohibir ni compensar comidas.</li>
+              </ul>
+              <p class="small muted">Son ideas generales, no una pauta de porciones. Para necesidades de salud o alimentación específicas, consultá a un profesional.</p>
+              <p class="source-note">Fuentes: <a href="https://www.argentina.gob.ar/salud/alimentacion-saludable/grafico" target="_blank" rel="noreferrer">Guías Alimentarias para la Población Argentina</a> · <a href="https://mcpress.mayoclinic.org/healthy-eating/the-fullness-formula-why-protein-and-fiber-matter-for-weight-and-energy/" target="_blank" rel="noreferrer">Mayo Clinic Press: proteína y fibra</a>.</p>
+            </article>
+            <p class="source-note">Material educativo general. Para necesidades de salud o alimentación específicas, consultá a un profesional de salud.<br>Referencias generales: <a href="https://www.who.int/es/news-room/fact-sheets/detail/healthy-diet" target="_blank" rel="noreferrer">OMS — alimentación saludable</a> · <a href="https://www.argentina.gob.ar/salud/alimentacion-saludable" target="_blank" rel="noreferrer">Ministerio de Salud de Argentina</a></p>
+          </section>
+
+          <section class="page" id="page-clima" aria-labelledby="weatherTitle" hidden>
+            <div class="page-heading">
+              <div><p class="eyebrow">SALÍ CON INFORMACIÓN</p><h1 id="weatherTitle">Clima para moverte</h1><p class="lead">Consultá las condiciones del lugar y momento que elijas. El pronóstico requiere conexión.</p></div>
+              <span class="heading-sticker weather-sticker" aria-hidden="true">☼</span>
+            </div>
+            <article class="panel weather-search">
+              <form id="weatherForm" class="weather-form">
+                <label class="field weather-location-field">Localidad<input id="weatherLocation" name="location" maxlength="100" placeholder="Escribí una ciudad o localidad" autocomplete="off"></label>
+                <button class="button button-primary" type="submit">Buscar pronóstico</button>
+              </form>
+              <p class="privacy-note"><span aria-hidden="true">◉</span> Elegís la localidad escribiéndola acá; la app no solicita acceso a la ubicación del dispositivo.</p>
+            </article>
+            <div id="weatherResult" class="weather-result"></div>
+            <div class="weather-guidance panel">
+              <div class="guidance-icon" aria-hidden="true">✳</div>
+              <div><p class="eyebrow">VOS ELEGÍS</p><h2>¿Preferís cambiar el plan?</h2><p>Revisá las condiciones y los avisos oficiales. Si no te resulta cómodo salir, podés mover el horario o elegir una actividad bajo techo.</p>
+                <div class="guidance-actions"><label class="field">Nuevo horario<input id="alternateTime" type="text" inputmode="numeric" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" placeholder="HH:MM" autocomplete="off"></label><button class="button button-secondary" type="button" id="indoorAlternative">Elegir bajo techo</button></div>
+                <p class="inline-feedback" id="weatherChoiceFeedback" aria-live="polite"></p>
+              </div>
+            </div>
+            <p class="source-note">Pronóstico de <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>. La información meteorológica no reemplaza alertas ni avisos oficiales.</p>
+          </section>
+
+          <section class="page" id="page-perfil" aria-labelledby="profileTitle" hidden>
+            <div class="page-heading">
+              <div><p class="eyebrow">TU ESPACIO PERSONAL</p><h1 id="profileTitle">Perfil y privacidad</h1><p class="lead">Datos locales con sincronización privada opcional entre tus dispositivos.</p></div>
+              <span class="heading-sticker" aria-hidden="true">◉</span>
+            </div>
+            <article class="panel cloud-panel">
+              <div class="panel-heading"><div><p class="eyebrow">SINCRONIZACIÓN PERSONAL</p><h2>Conectar Firebase</h2></div><span class="soft-icon">↔</span></div>
+              <p class="muted small">Iniciá sesión con tu cuenta de Google. La app mezcla los registros locales con los de tu nube y conserva los datos de ambos dispositivos.</p>
+              <p id="cloudStatus" class="cloud-status" role="status" aria-live="polite"></p>
+              <form id="cloudLoginForm" class="cloud-login-form" hidden>
+                <button class="button button-primary google-login-button" type="submit"><span aria-hidden="true">G</span> Continuar con Google</button>
+              </form>
+              <div id="cloudSignedIn" class="cloud-signed-in" hidden>
+                <span id="cloudAccount"></span>
+                <div><button class="button button-secondary" id="syncNow" type="button">Sincronizar ahora</button><button class="button button-secondary" id="cloudLogout" type="button">Cerrar sesión</button></div>
+              </div>
+              <p class="small muted cloud-footnote">La primera vez se necesita conexión. Luego tus registros siguen disponibles offline en este dispositivo y se sincronizan al reconectarte.</p>
+            </article>
+            <article class="panel profile-card">
+              <div class="panel-heading"><div><p class="eyebrow">DATOS OPCIONALES</p><h2>Perfil</h2></div><span class="soft-icon">✎</span></div>
+              <p class="muted">Tu nombre personaliza el inicio; la altura se guarda acá y las mediciones de peso se registran aparte en Progreso. Las preferencias son solo referencias, no recomendaciones médicas.</p>
+              <form id="profileForm" class="profile-form">
+                <label class="field">Tu nombre<input name="name" type="text" maxlength="60" autocomplete="given-name" placeholder="Opcional"></label>
+                <label class="field">Nombre del zorrito<input name="foxName" type="text" maxlength="40" autocomplete="off" placeholder="Opcional"></label>
+                <label class="field">Edad<input name="age" type="number" min="13" max="100" step="1" inputmode="numeric" placeholder="Opcional"></label>
+                <label class="field">Altura (cm)<input name="height" type="number" min="80" max="250" step="0.1" placeholder="Opcional"></label>
+                <label class="field">Cómo venís moviéndote
+                  <select name="activityLevel">
+                    <option value="">Sin definir</option>
+                    <option value="starting">Estoy empezando o retomando</option>
+                    <option value="some">Me muevo algunos días</option>
+                    <option value="regular">Entreno con regularidad</option>
+                    <option value="frequent">Tengo actividad frecuente</option>
+                  </select>
+                </label>
+                <label class="field">Qué te gustaría priorizar
+                  <select name="goal">
+                    <option value="">Sin definir</option>
+                    <option value="habit">Moverme con más constancia</option>
+                    <option value="strength">Ganar fuerza</option>
+                    <option value="endurance">Mejorar resistencia</option>
+                    <option value="mobility">Movilidad y bienestar</option>
+                  </select>
+                </label>
+                <label class="field">Días por semana · referencia
+                  <select name="daysPerWeek">
+                    <option value="">Sin definir</option>
+                    <option value="1">1 día</option><option value="2">2 días</option><option value="3">3 días</option>
+                    <option value="4">4 días</option><option value="5">5 días</option><option value="6">6 días</option><option value="7">7 días</option>
+                  </select>
+                </label>
+                <label class="field">Horas de sueño habituales
+                  <input name="sleepReferenceHours" type="number" min="1" max="24" step="0.5" inputmode="decimal" placeholder="Opcional">
+                </label>
+                <label class="field">Entorno del dibujo
+                  <select name="foxEnvironment">
+                    <option value="park">Parque</option>
+                    <option value="rural">Campo</option>
+                    <option value="suburb">Barrio</option>
+                    <option value="urban">Ciudad</option>
+                    <option value="coastal">Costa</option>
+                  </select>
+                </label>
+                <button class="button button-primary" type="submit">Guardar perfil</button>
+              </form>
+              <p class="small muted">El entorno solo cambia la ilustración del zorro; no usa ni guarda tu ubicación.</p>
+            </article>
+            <article class="panel privacy-card">
+              <div class="privacy-illustration" aria-hidden="true"><span class="privacy-lock">⌑</span><span class="privacy-orbit"></span></div>
+              <div><p class="eyebrow">TUS DATOS, TUYOS</p><h2>Local primero, nube al sincronizar.</h2><p>La app mantiene una copia en este navegador y, cuando iniciás sesión y hay conexión, guarda una copia en Firestore para compartirla entre tus dispositivos.</p><p class="small muted">La localidad o ubicación solo se envía a Open-Meteo cuando solicitás un pronóstico. No se guarda ni se consulta en segundo plano. Los datos de Firebase se borran desde el botón de borrado mientras estés conectado.</p></div>
+            </article>
+            <article class="panel danger-panel">
+              <div><p class="eyebrow">BORRADO DEFINITIVO</p><h2>Borrar mis datos</h2><p>Elimina rutinas, entrenamientos, recorridos, mediciones, perfil, calendario, ingredientes y preparaciones de este dispositivo y de Firebase (requiere conexión). La app queda vacía, sin datos de ejemplo.</p></div>
+              <button class="button button-danger" type="button" id="deleteData">Borrar todos los datos</button>
+            </article>
+            <p class="source-note">Si borrás los datos del navegador o desinstalás esta app, tus registros locales pueden perderse. No hay copia de respaldo.</p>
+          </section>
+        </main>
+      </div>
+      <nav class="mobile-nav" aria-label="Navegación principal">
+        <button class="mobile-nav-link active" type="button" data-page="inicio"><span>⌂</span>Inicio</button>
+        <button class="mobile-nav-link" type="button" data-page="rutina"><span>◷</span>Rutina</button>
+        <button class="mobile-nav-link" type="button" data-page="rutas"><span>⌁</span>Rutas</button>
+        <button class="mobile-nav-link" type="button" data-page="historial"><span>↗</span>Progreso</button>
+        <button class="mobile-nav-link" type="button" data-page="alimentacion"><span>✳</span>Comer</button>
+        <button class="mobile-nav-link" type="button" data-page="clima"><span>☼</span>Clima</button>
+        <button class="mobile-nav-link" type="button" data-page="perfil"><span>◉</span>Perfil</button>
+      </nav>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <div id="foxImmersiveActivity" class="fox-immersive-overlay" hidden></div>
+    <div id="cardioDetailOverlay" class="cardio-detail-overlay" hidden>
+      <section class="cardio-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="cardioDetailTitle" aria-describedby="cardioDetailMeta">
+        <header class="cardio-detail-header">
+          <div><p class="eyebrow">RITMO · ACTIVIDAD</p><h2 id="cardioDetailTitle">Detalle de actividad</h2><p id="cardioDetailMeta" class="cardio-detail-meta">Desglose del recorrido</p></div>
+          <button id="cardioDetailClose" class="icon-button cardio-detail-close" type="button" aria-label="Cerrar desglose">×</button>
+        </header>
+        <section class="cardio-detail-hero" aria-label="Escena de la actividad">
+          <div id="cardioDetailSceneStart" class="cardio-detail-scene cardio-detail-scene-start" aria-hidden="true"></div>
+          <div class="cardio-detail-hero-badges">
+            <span id="cardioDetailActivityBadge" class="cardio-detail-activity-badge"></span>
+            <div class="cardio-detail-rpe-wrap">
+              <span id="cardioDetailRpeBadge" class="cardio-detail-rpe-badge"></span>
+            </div>
+          </div>
+        </section>
+        <section class="cardio-detail-summary" aria-label="Resumen de la actividad">
+          <div class="cardio-detail-origin">
+            <strong id="cardioDetailCity"></strong>
+            <span id="cardioDetailWeather"></span>
+            <span id="cardioDetailDate"></span>
+          </div>
+          <label class="cardio-detail-summary-rpe">Ajustar RPE
+            <input id="cardioDetailRpeSlider" type="range" min="1" max="10" step="1" value="5" aria-label="Ajustar esfuerzo percibido de la actividad">
+          </label>
+          <div class="cardio-detail-stats">
+            <div><span>Distancia</span><strong id="cardioDetailDistance"></strong></div>
+            <div><span>Tiempo</span><strong id="cardioDetailDuration"></strong></div>
+            <div><span id="cardioDetailPaceLabel"></span><strong id="cardioDetailPace"></strong></div>
+          </div>
+        </section>
+        <section class="cardio-detail-grid">
+          <div class="cardio-detail-panel cardio-detail-breakdown">
+            <div class="cardio-detail-panel-heading">
+              <div><p class="eyebrow">DESGLOSE</p><h2>Ritmo por tramo</h2></div>
+              <div class="cardio-detail-mode" role="group" aria-label="Modo de desglose">
+                <button id="cardioDetailModeAuto" type="button" aria-pressed="true">Por km</button>
+                <button id="cardioDetailModeManual" type="button" aria-pressed="false">Bloques</button>
+              </div>
+            </div>
+            <p id="cardioDetailRpeNote" class="cardio-detail-note"></p>
+            <div id="cardioDetailSplits" class="cardio-detail-splits"></div>
+            <form id="cardioDetailBlockForm" class="cardio-detail-block-form" hidden>
+              <p class="eyebrow">AGREGAR BLOQUE</p>
+              <label class="field">Nombre<input name="label" type="text" maxlength="40" placeholder="Ej: Ida"></label>
+              <div class="cardio-detail-block-fields">
+                <label class="field">Distancia (km)<input name="distanceKm" type="number" min="0.01" max="1000" step="0.01" inputmode="decimal" required></label>
+                <label class="field">Duración (min)<input name="durationMinutes" type="number" min="0.01" max="1440" step="0.01" inputmode="decimal" required></label>
+                <label class="field">RPE<input name="rpe" type="number" min="1" max="10" step="1" inputmode="numeric" required></label>
+              </div>
+              <label class="cardio-detail-warmup"><input name="isWarmup" type="checkbox"> Entrada en calor · se excluye del RPE final</label>
+              <button class="button button-secondary" type="submit">Guardar bloque</button>
+              <button id="cardioDetailCancelBlockEdit" class="text-button" type="button" hidden>Cancelar edición</button>
+            </form>
+          </div>
+          <div class="cardio-detail-panel cardio-detail-map-panel">
+            <div class="cardio-detail-panel-heading">
+              <div><p class="eyebrow">RECORRIDO GPS</p><h2>Ruta hecha</h2></div>
+              <div class="cardio-detail-legend" aria-label="Intensidad del esfuerzo">
+                <span><i class="is-soft"></i>Suave</span><span><i class="is-strong"></i>Fuerte</span><span><i class="is-peak"></i>Pico</span><span><i class="is-start"></i>Inicio</span><span><i class="is-end"></i>Fin</span>
+              </div>
+            </div>
+            <div id="cardioDetailMap" class="cardio-detail-map" role="region" aria-label="Mapa del recorrido GPS"></div>
+            <p id="cardioDetailMapEmpty" class="cardio-detail-map-empty" role="status" hidden></p>
+            <p class="cardio-detail-map-note">El mapa base requiere conexión; el trazado GPS se guarda en este dispositivo.</p>
+          </div>
+        </section>
+      </section>
+    </div>
+    <div class="app-dialog-overlay" id="appConfirmOverlay" hidden>
+      <section class="app-dialog" role="dialog" aria-modal="true" aria-labelledby="appConfirmTitle" aria-describedby="appConfirmMessage">
+        <span class="app-dialog-icon" aria-hidden="true">!</span>
+        <h2 id="appConfirmTitle"></h2>
+        <p id="appConfirmMessage"></p>
+        <div class="app-dialog-actions">
+          <button class="button button-secondary" type="button" id="appConfirmCancel">Cancelar</button>
+          <button class="button button-danger" type="button" id="appConfirmAccept">Confirmar</button>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fox Engine — Animaciones de Cardio con RPE (1–10)</title>
+    <style>
+        html, body { width: 100%; height: 100%; margin: 0; }
+        body.cardio-embed {
+            display: block;
+            min-height: 0;
+            padding: 0;
+            overflow: hidden;
+            background: transparent;
+        }
+        #foxlab-cardio-shell {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+        #foxlab-cardio-shell > :not(#foxlab-cardio-stage) { display: none !important; }
+        #foxlab-cardio-stage {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            aspect-ratio: auto;
+            overflow: hidden;
+            border: 0;
+            border-radius: 0;
+            background: #0B1613;
+            box-shadow: none;
+        }
+        #foxlab-cardio-stage > .absolute { position: absolute; }
+        #foxlab-cardio-stage > .inset-0 { inset: 0; }
+        #foxlab-cardio-stage .w-full.h-full { display: block; width: 100%; height: 100%; }
+        #foxlab-cardio-stage .pointer-events-none { pointer-events: none; }
+        #foxlab-cardio-stage > .top-3 { display: none; }
+        .cardio-scene-journey-layer { position: absolute; inset: 0; }
+        .cardio-scene-journey-end {
+            clip-path: inset(0 100% 0 0);
+            animation: cardio-scene-journey-wipe 7s ease-in-out infinite;
+        }
+        @keyframes cardio-scene-journey-wipe {
+            0%, 12% { clip-path: inset(0 100% 0 0); }
+            43%, 57% { clip-path: inset(0 0 0 0); }
+            88%, 100% { clip-path: inset(0 100% 0 0); }
+        }
+        body[data-render-mode="background"] #scene-stage { display: none !important; }
+        body[data-render-mode="fox"] #scene-bg-stage,
+        body[data-render-mode="fox"] #scene-weather-stage,
+        body[data-render-mode="fox"] #scene-fg-stage { display: none !important; }
+        body[data-render-mode="fox"] #foxlab-cardio-stage { background: transparent; }
+        @media (prefers-reduced-motion: reduce) {
+            #foxlab-cardio-stage *,
+            #foxlab-cardio-stage *::before,
+            #foxlab-cardio-stage *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+        body {
+            font-family: sans-serif;
+            background-color: #0B1613;
+            color: #F6F5F0;
+        }
+        @keyframes foxBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes groundedBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-1px); }
+        }
+        @keyframes wheelSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes legSwingA {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+        @keyframes legSwingB {
+            0%, 100% { transform: rotate(10deg); }
+            50% { transform: rotate(-10deg); }
+        }
+        @keyframes armSwingA {
+            0%, 100% { transform: rotate(20deg); }
+            50% { transform: rotate(-20deg); }
+        }
+        @keyframes armSwingB {
+            0%, 100% { transform: rotate(-20deg); }
+            50% { transform: rotate(20deg); }
+        }
+        @keyframes tailBounce {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(8deg); }
+        }
+        @keyframes roadScroll {
+            from { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: 40; }
+        }
+        @keyframes parallaxScroll {
+            from { transform: translateX(0px); }
+            to { transform: translateX(-480px); }
+        }
+        @keyframes parallaxCityLong {
+            from { transform: translateX(0px); }
+            to { transform: translateX(-1440px); }
+        }
+        @keyframes rainFall {
+            0% { transform: translate(0, -10px); opacity: 0; }
+            25% { opacity: 0.85; }
+            100% { transform: translate(-14px, 48px); opacity: 0; }
+        }
+        @keyframes windGust {
+            0% { transform: translateX(30px); opacity: 0; }
+            30% { opacity: 0.7; }
+            100% { transform: translateX(-40px); opacity: 0; }
+        }
+        @keyframes snowDrift {
+            0% { transform: translate(0, -8px); opacity: 0; }
+            25% { opacity: 0.9; }
+            100% { transform: translate(-10px, 50px); opacity: 0; }
+        }
+        @keyframes flashStorm {
+            0%, 88%, 100% { opacity: 0; }
+            90% { opacity: 0.5; }
+            92% { opacity: 0.1; }
+            94% { opacity: 0.4; }
+        }
+        @keyframes tailLightBlink {
+            0%, 100% { opacity: 0.95; }
+            50% { opacity: 0.35; }
+        }
+        @keyframes puffBreath {
+            0% { transform: translate(0px, 0px) scale(0.7); opacity: 0.85; }
+            100% { transform: translate(18px, -10px) scale(1.4); opacity: 0; }
+        }
+        @keyframes sweatDrop {
+            0% { transform: translateY(0px); opacity: 0.95; }
+            100% { transform: translateY(10px); opacity: 0; }
+        }
+        @keyframes trafficPassLeft {
+            0% { transform: translateX(540px); }
+            100% { transform: translateX(-160px); }
+        }
+        @keyframes trafficPassRight {
+            0% { transform: translateX(-160px); }
+            100% { transform: translateX(540px); }
+        }
+        @keyframes ruralPassLeft {
+            0% { transform: translateX(540px); }
+            20% { transform: translateX(-200px); }
+            100% { transform: translateX(-200px); }
+        }
+        @keyframes ruralPassRight {
+            0% { transform: translateX(-200px); }
+            20% { transform: translateX(540px); }
+            100% { transform: translateX(540px); }
+        }
+        .anim-bob {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: foxBob 0.55s ease-in-out infinite;
+        }
+        .anim-grounded-bob {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: groundedBob 0.65s ease-in-out infinite;
+        }
+        .anim-wheel {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: wheelSpin 0.85s linear infinite;
+        }
+        .anim-leg-a {
+            transform-box: fill-box;
+            transform-origin: 50% 8%;
+            animation: legSwingA 0.65s ease-in-out infinite;
+        }
+        .anim-leg-b {
+            transform-box: fill-box;
+            transform-origin: 50% 8%;
+            animation: legSwingB 0.65s ease-in-out infinite;
+        }
+        .anim-arm-a {
+            transform-box: fill-box;
+            transform-origin: 50% 10%;
+            animation: armSwingA 0.65s ease-in-out infinite;
+        }
+        .anim-arm-b {
+            transform-box: fill-box;
+            transform-origin: 50% 10%;
+            animation: armSwingB 0.65s ease-in-out infinite;
+        }
+        .anim-tail {
+            transform-box: fill-box;
+            transform-origin: 15% 85%;
+            animation: tailBounce 0.65s ease-in-out infinite;
+        }
+        .anim-road {
+            animation: roadScroll 0.8s linear infinite;
+            will-change: stroke-dashoffset;
+        }
+        .anim-parallax-hill {
+            animation: parallaxScroll 14s linear infinite;
+            will-change: transform;
+        }
+        .anim-parallax-env {
+            animation: parallaxScroll 6.5s linear infinite;
+            will-change: transform;
+        }
+        .anim-parallax-city {
+            animation: parallaxCityLong 22s linear infinite;
+            will-change: transform;
+        }
+        .fx-rain-1 { animation: rainFall 0.75s linear infinite; }
+        .fx-rain-2 { animation: rainFall 0.75s linear 0.25s infinite; }
+        .fx-rain-3 { animation: rainFall 0.75s linear 0.5s infinite; }
+        .fx-wind { animation: windGust 1.5s ease-in-out infinite; }
+        .fx-snow { animation: snowDrift 2.2s linear infinite; }
+        .fx-flash { animation: flashStorm 5s ease-in-out infinite; }
+        .fx-taillight { animation: tailLightBlink 1.1s ease-in-out infinite; }
+        .fx-breath { animation: puffBreath 1.1s ease-out infinite; }
+        .fx-sweat { animation: sweatDrop 0.9s ease-in infinite; }
+        .fx-traffic-l { animation: trafficPassLeft linear infinite; will-change: transform; }
+        .fx-traffic-r { animation: trafficPassRight linear infinite; will-change: transform; }
+        .fx-rural-l { animation: ruralPassLeft 64s linear infinite; will-change: transform; }
+        .fx-rural-r { animation: ruralPassRight 64s linear infinite; will-change: transform; }
+    </style>
+</head>
+<body class="cardio-embed" data-render-mode="background">
+
+    <div id="foxlab-cardio-shell" class="w-full max-w-[760px] bg-[#0F1F1B] border border-[#233E37] rounded-[2rem] p-4 sm:p-6 shadow-2xl space-y-4">
+
+        <!-- Cabecera -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#C6A463]">Fox Engine · Cardio & RPE</p>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-[#F6F5F0]">Animaciones de Cardio (1–10)</h1>
+            </div>
+            <div class="flex bg-[#0B1613] p-1 rounded-2xl border border-[#233E37] gap-1">
+                <button data-act="walking" onclick="setActivity('walking')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer">🚶 Caminata</button>
+                <button data-act="running" onclick="setActivity('running')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer">🏃 Trote</button>
+                <button data-act="cycling" onclick="setActivity('cycling')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer">🚴 Ciclismo</button>
+            </div>
+        </div>
+
+        <!-- Escenario Principal -->
+        <div id="foxlab-cardio-stage" class="relative w-full aspect-[480/220] rounded-[1.5rem] overflow-hidden border border-[#233E37] bg-[#0B1613] shadow-inner">
+            <div id="scene-bg-stage" class="w-full h-full absolute inset-0"></div>
+            <div id="scene-stage" class="w-full h-full absolute inset-0 pointer-events-none"></div>
+            <div id="scene-weather-stage" class="w-full h-full absolute inset-0 pointer-events-none"></div>
+            <div id="scene-fg-stage" class="w-full h-full absolute inset-0 pointer-events-none"></div>
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                <span id="badge-env" class="px-3 py-1 rounded-full bg-[#0B1613]/75 text-[#F6F5F0] text-[11px] font-extrabold backdrop-blur-sm border border-white/10">
+                    🌳 Parque · Soleado
+                </span>
+                <span id="badge-rpe" class="px-3 py-1 rounded-full text-[11px] font-extrabold backdrop-blur-sm border border-white/10">
+                    RPE 7 · Exigente
+                </span>
+            </div>
+        </div>
+
+        <!-- Slider de RPE (1 a 10) -->
+        <div class="bg-[#0B1613] p-3.5 rounded-2xl border border-[#233E37] space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-[#8CA099]">Esfuerzo percibido (RPE)</span>
+                <span id="rpe-readout" class="text-[#C6A463] font-extrabold tabular-nums">7 / 10 — Exigente</span>
+            </div>
+            <input id="rpe-slider" type="range" min="1" max="10" step="1" value="7"
+                oninput="setRpe(this.value)"
+                class="w-full accent-[#C6A463] cursor-pointer">
+            <div class="flex justify-between text-[10px] font-semibold text-[#5F736C]">
+                <span>1 · Recuperación</span>
+                <span>5 · Moderado</span>
+                <span>7 · Exigente</span>
+                <span>10 · Máximo</span>
+            </div>
+        </div>
+
+        <!-- Controles de Fondo (Hora), Clima y Entorno del Fox Engine -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
+            <div class="flex flex-wrap items-center gap-1.5 bg-[#0B1613] p-1.5 rounded-2xl border border-[#233E37]">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#8CA099] px-1.5">Hora:</span>
+                <div id="time-buttons" class="flex flex-wrap gap-1 flex-1"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 bg-[#0B1613] p-1.5 rounded-2xl border border-[#233E37]">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#8CA099] px-1.5">Clima:</span>
+                <div id="weather-buttons" class="flex flex-wrap gap-1 flex-1"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 bg-[#0B1613] p-1.5 rounded-2xl border border-[#233E37]">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#8CA099] px-1.5">Entorno:</span>
+                <div id="env-buttons" class="flex flex-wrap gap-1 flex-1"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const PALETTE = {
+            fur: '#C2644F',
+            furDark: '#9A4A38',
+            cream: '#F6F5F0',
+            sage: '#2E594D',
+            sageLight: '#7A9A90',
+            dark: '#132A24',
+            accent: '#C6A463',
+            accent2: '#D99B4E'
+        };
+
+        const TIME_CONFIGS = {
+            auto:      { id: 'auto',      label: 'Auto',      icon: '🕐', skyTop: '#8BC4DC', skyBot: '#E6F4F7', hill: '#4E7367', ground: '#2A3F38' },
+            dawn:      { id: 'dawn',      label: 'Madrugada', icon: '🌌', skyTop: '#0E1C2E', skyBot: '#1E3A56', hill: '#1F3640', ground: '#1A2724' },
+            sunrise:   { id: 'sunrise',   label: 'Amanecer',  icon: '🌅', skyTop: '#EEB78B', skyBot: '#F7E1C4', hill: '#59756B', ground: '#32423B' },
+            noon:      { id: 'noon',      label: 'Mediodía',  icon: '☀️', skyTop: '#8EC5E8', skyBot: '#E6F4F9', hill: '#4E7568', ground: '#2F473E' },
+            sunset:    { id: 'sunset',    label: 'Atardecer', icon: '🌇', skyTop: '#4A4063', skyBot: '#D98E6C', hill: '#37434D', ground: '#25312E' },
+            midnight:  { id: 'midnight',  label: 'Noche',     icon: '🌕', skyTop: '#0C1726', skyBot: '#193047', hill: '#1D323A', ground: '#15221F' }
+        };
+
+        const WEATHER_CONFIGS = {
+            unknown: { id: 'unknown', label: 'Sin registrar', icon: '◌' },
+            temperate: { id: 'temperate', label: 'Templado', icon: '🌤️' },
+            sunny:  { id: 'sunny',  label: 'Soleado',  icon: '☀️' },
+            cloudy: { id: 'cloudy', label: 'Nublado',  icon: '☁️' },
+            windy:  { id: 'windy',  label: 'Ventoso',  icon: '💨' },
+            rainy:  { id: 'rainy',  label: 'Lluvia',   icon: '🌧️' },
+            storm:  { id: 'storm',  label: 'Tormenta', icon: '⛈️' },
+            hot:    { id: 'hot',    label: 'Calor',    icon: '🥵' },
+            cold:   { id: 'cold',   label: 'Frío',     icon: '❄️' }
+        };
+
+        const ENV_CONFIGS = {
+            unknown: { id: 'unknown', label: 'Sin identificar', icon: '📍' },
+            park:   { id: 'park',   label: 'Parque', icon: '🌳' },
+            city:   { id: 'city',   label: 'Ciudad', icon: '🏙️' },
+            rural:  { id: 'rural',  label: 'Rural',  icon: '🌾' },
+            route:  { id: 'route',  label: 'Ruta',   icon: '🛣️' },
+            ribera: { id: 'ribera', label: 'Ribera', icon: '🏞️' },
+            coast:  { id: 'coast',  label: 'Costa',  icon: '🌊' }
+        };
+
+        let activeActivity = 'cycling';
+        let activeRpe = 7;
+        let activeTime = 'auto';
+        let activeWeather = 'unknown';
+        let activeEnv = 'unknown';
+        let lastBgSignature = '';
+        let lastJourneySignature = '';
+
+        function mapRpeMeta(rpe) {
+            // El RPE refleja qué tanto cuesta moverse: suave = fluido y liviano; alto = pesado y costoso
+            // El uniforme se mantiene siempre salvia (#2E594D) para respetar el Fox Engine
+            if (rpe <= 2) return { label: 'Muy suave', bg: '#163029', color: '#7A9A90', jersey: PALETTE.sage, speed: 0.62 };
+            if (rpe <= 4) return { label: 'Suave', bg: '#16382E', color: '#6EE7B7', jersey: PALETTE.sage, speed: 0.72 };
+            if (rpe <= 6) return { label: 'Moderado', bg: '#21331F', color: '#BEF264', jersey: PALETTE.sage, speed: 0.88 };
+            if (rpe === 7) return { label: 'Exigente', bg: '#3B2D17', color: '#FCD34D', jersey: PALETTE.sage, speed: 1.08 };
+            if (rpe <= 9) return { label: 'Muy duro', bg: '#3D1D1A', color: '#FCA5A5', jersey: PALETTE.sage, speed: 1.35 };
+            return { label: 'Máximo', bg: '#451212', color: '#F87171', jersey: PALETTE.sage, speed: 1.65 };
+        }
+
+        function buildEnvironmentSVG(envKey, isDarkSky) {
+            const winColor = isDarkSky ? '#FDE68A' : '#E2E8F0';
+            const lampGlow = isDarkSky ? `<circle cx="0" cy="0" r="10" fill="#FEF08A" opacity="0.28"/><circle cx="0" cy="0" r="3" fill="#FEF08A"/>` : `<circle cx="0" cy="0" r="2.2" fill="#CBD5E1"/>`;
+            let content = '';
+            if (envKey === 'city') {
+                const buildCityBlock = (offsetX, specialType) => {
+                    const lamp = (lx) => `
+                        <g transform="translate(${lx}, 166)">
+                            <rect x="-1.5" y="-44" width="3" height="44" fill="#334155"/>
+                            <path d="M -1.5 -44 Q 6 -48 12 -44" fill="none" stroke="#334155" stroke-width="2.2"/>
+                            <g transform="translate(12, -43)">${lampGlow}</g>
+                        </g>
+                    `;
+                    const normalBuildings = `
+                        <g fill="#22322E" opacity="0.62">
+                            <rect x="10" y="98" width="42" height="68" rx="2"/>
+                            <rect x="118" y="110" width="46" height="56" rx="2"/>
+                            <rect x="318" y="94" width="48" height="72" rx="2"/>
+                        </g>
+                        <g fill="#2C3E39" opacity="0.92">
+                            <rect x="38" y="102" width="42" height="64" rx="2"/>
+                            <rect x="86" y="76" width="48" height="90" rx="2"/>
+                            <line x1="110" y1="76" x2="110" y2="58" stroke="#2C3E39" stroke-width="2"/>
+                            <circle cx="110" cy="58" r="2" fill="${isDarkSky ? '#F87171' : '#64748B'}"/>
+                            <rect x="378" y="72" width="54" height="94" rx="2"/>
+                            <rect x="392" y="62" width="20" height="10" rx="1"/>
+                            <rect x="438" y="114" width="34" height="52" rx="2"/>
+                        </g>
+                        <g fill="${winColor}" opacity="${isDarkSky ? '0.86' : '0.42'}">
+                            <rect x="48" y="112" width="6" height="8" rx="1"/><rect x="60" y="112" width="6" height="8" rx="1"/>
+                            <rect x="48" y="128" width="6" height="8" rx="1"/><rect x="60" y="128" width="6" height="8" rx="1"/>
+                            <rect x="96" y="88" width="6" height="8" rx="1"/><rect x="108" y="88" width="6" height="8" rx="1"/><rect x="120" y="88" width="6" height="8" rx="1"/>
+                            <rect x="96" y="104" width="6" height="8" rx="1"/><rect x="120" y="104" width="6" height="8" rx="1"/>
+                            <rect x="390" y="84" width="7" height="8" rx="1"/><rect x="406" y="84" width="7" height="8" rx="1"/><rect x="420" y="84" width="7" height="8" rx="1"/>
+                            <rect x="390" y="102" width="7" height="8" rx="1"/><rect x="406" y="102" width="7" height="8" rx="1"/>
+                        </g>
+                        ${lamp(158)}${lamp(358)}
+                    `;
+
+                    let special = '';
+                    if (specialType === 'church') {
+                        special = `
+                            <!-- Iglesia con campanario y cruz -->
+                            <g transform="translate(198, 62)">
+                                <rect x="14" y="22" width="20" height="82" fill="#475569"/>
+                                <polygon points="10,22 24,4 38,22" fill="#1E293B"/>
+                                <line x1="24" y1="4" x2="24" y2="-6" stroke="#E2E8F0" stroke-width="2"/>
+                                <line x1="20" y1="-2" x2="28" y2="-2" stroke="#E2E8F0" stroke-width="2"/>
+                                <circle cx="24" cy="36" r="5" fill="${winColor}" opacity="${isDarkSky ? '0.9' : '0.6'}"/>
+                                <rect x="0" y="54" width="48" height="50" fill="#334155"/>
+                                <polygon points="-2,54 24,38 50,54" fill="#1E293B"/>
+                                <path d="M 18 104 L 18 82 Q 24 76 30 82 L 30 104 Z" fill="#1E293B"/>
+                            </g>
+                            <!-- Comercio con toldo -->
+                            <g transform="translate(274, 128)">
+                                <rect x="0" y="0" width="42" height="38" fill="#3F4F4A"/>
+                                <polygon points="-3,0 45,0 42,9 0,9" fill="#C2644F"/>
+                                <rect x="8" y="16" width="14" height="12" fill="${winColor}" opacity="${isDarkSky ? '0.85' : '0.5'}"/>
+                                <rect x="26" y="18" width="10" height="20" fill="#1E293B"/>
+                            </g>
+                        `;
+                    } else if (specialType === 'hospital_police') {
+                        special = `
+                            <!-- Hospital con cruz roja -->
+                            <g transform="translate(182, 84)">
+                                <rect x="0" y="0" width="64" height="82" rx="2" fill="#E2E8F0"/>
+                                <rect x="0" y="0" width="64" height="10" fill="#CBD5E1"/>
+                                <rect x="23" y="14" width="18" height="18" rx="3" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.2"/>
+                                <rect x="30" y="17" width="4" height="12" fill="#EF4444"/>
+                                <rect x="26" y="21" width="12" height="4" fill="#EF4444"/>
+                                <g fill="#334155" opacity="0.65">
+                                    <rect x="8" y="38" width="10" height="10" rx="1"/><rect x="27" y="38" width="10" height="10" rx="1"/><rect x="46" y="38" width="10" height="10" rx="1"/>
+                                    <rect x="8" y="54" width="10" height="10" rx="1"/><rect x="46" y="54" width="10" height="10" rx="1"/>
+                                </g>
+                                <rect x="24" y="58" width="16" height="24" fill="#1E293B"/>
+                            </g>
+                            <!-- Comisaría con cartel y baliza azul -->
+                            <g transform="translate(274, 108)">
+                                <rect x="0" y="0" width="58" height="58" rx="2" fill="#334155"/>
+                                <rect x="0" y="0" width="58" height="8" fill="#1D4ED8"/>
+                                <circle cx="12" cy="-2" r="3" fill="#38BDF8" opacity="0.95"/>
+                                ${isDarkSky ? `<circle cx="12" cy="-2" r="8" fill="#38BDF8" opacity="0.28"/>` : ''}
+                                <text x="29" y="6.2" text-anchor="middle" fill="#FFFFFF" font-size="4.8" font-weight="900" letter-spacing="0.3">COMISARÍA</text>
+                                <rect x="8" y="16" width="12" height="12" rx="1" fill="${winColor}" opacity="${isDarkSky ? '0.85' : '0.45'}"/>
+                                <rect x="38" y="16" width="12" height="12" rx="1" fill="${winColor}" opacity="${isDarkSky ? '0.85' : '0.45'}"/>
+                                <rect x="22" y="34" width="14" height="24" rx="1" fill="#1E293B"/>
+                            </g>
+                        `;
+                    } else {
+                        special = `
+                            <!-- Plaza urbana con árboles en capas y banco -->
+                            <g transform="translate(174, 108)">
+                                <rect x="0" y="52" width="76" height="6" rx="2" fill="#3E6347"/>
+                                <rect x="14" y="24" width="5" height="28" fill="#5C4033"/>
+                                <circle cx="16.5" cy="18" r="16" fill="#234A3C"/>
+                                <circle cx="21" cy="14" r="11" fill="#3D725F"/>
+                                <rect x="54" y="28" width="4.5" height="24" fill="#5C4033"/>
+                                <circle cx="56" cy="22" r="14" fill="#2E594D"/>
+                                <circle cx="51" cy="18" r="9" fill="#466F56"/>
+                                <g transform="translate(27, 42)">
+                                    <rect x="0" y="0" width="22" height="3.5" rx="1" fill="#8C6239"/>
+                                    <rect x="0" y="5" width="22" height="3.5" rx="1" fill="#A07144"/>
+                                    <rect x="3" y="8" width="2.5" height="4" fill="#334155"/>
+                                    <rect x="17" y="8" width="2.5" height="4" fill="#334155"/>
+                                </g>
+                            </g>
+                            <!-- Estación de servicio con pórtico y surtidores -->
+                            <g transform="translate(272, 114)">
+                                <rect x="0" y="0" width="72" height="9" rx="2" fill="#0284C7"/>
+                                <rect x="0" y="9" width="72" height="3" fill="#FACC15"/>
+                                ${isDarkSky ? `<polygon points="8,12 64,12 72,52 0,52" fill="#FEF08A" opacity="0.16"/>` : ''}
+                                <rect x="8" y="12" width="4" height="40" fill="#CBD5E1"/>
+                                <rect x="60" y="12" width="4" height="40" fill="#CBD5E1"/>
+                                <rect x="22" y="34" width="10" height="18" rx="1.5" fill="#E2E8F0"/>
+                                <rect x="24" y="37" width="6" height="5" fill="#0F172A"/>
+                                <rect x="40" y="34" width="10" height="18" rx="1.5" fill="#E2E8F0"/>
+                                <rect x="42" y="37" width="6" height="5" fill="#0F172A"/>
+                            </g>
+                        `;
+                    }
+                    return `<g transform="translate(${offsetX}, 0)">${normalBuildings}${special}</g>`;
+                };
+
+                const cityStrip = `
+                    ${buildCityBlock(0, 'church')}
+                    ${buildCityBlock(480, 'hospital_police')}
+                    ${buildCityBlock(960, 'plaza_gas')}
+                `;
+                return `${cityStrip}<g transform="translate(1440, 0)">${cityStrip}</g>`;
+            } else if (envKey === 'rural') {
+                const fence = (x) => `
+                    <g transform="translate(${x}, 0)" stroke="#5C4033" stroke-width="2.4" opacity="0.8">
+                        <line x1="0" y1="146" x2="0" y2="168"/><line x1="60" y1="146" x2="60" y2="168"/>
+                        <line x1="120" y1="146" x2="120" y2="168"/><line x1="180" y1="146" x2="180" y2="168"/>
+                        <line x1="240" y1="146" x2="240" y2="168"/><line x1="300" y1="146" x2="300" y2="168"/>
+                        <line x1="360" y1="146" x2="360" y2="168"/><line x1="420" y1="146" x2="420" y2="168"/>
+                        <line x1="0" y1="150" x2="480" y2="150" stroke-width="0.9" opacity="0.6"/>
+                        <line x1="0" y1="156" x2="480" y2="156" stroke-width="0.9" opacity="0.6"/>
+                        <line x1="0" y1="162" x2="480" y2="162" stroke-width="0.9" opacity="0.6"/>
+                    </g>
+                `;
+                const cow = (cx, cy, grazing = false) => `
+                    <g transform="translate(${cx}, ${cy})">
+                        <!-- Patas -->
+                        <rect x="4" y="14" width="3" height="10" rx="1" fill="#F8FAFC"/>
+                        <rect x="11" y="14" width="3" height="10" rx="1" fill="#E2E8F0"/>
+                        <rect x="20" y="14" width="3" height="10" rx="1" fill="#F8FAFC"/>
+                        <rect x="27" y="14" width="3" height="10" rx="1" fill="#E2E8F0"/>
+                        <!-- Cuerpo y manchas -->
+                        <rect x="2" y="3" width="30" height="14" rx="5" fill="#F8FAFC"/>
+                        <ellipse cx="11" cy="8" rx="5" ry="4" fill="#1E293B"/>
+                        <ellipse cx="24" cy="12" rx="4.5" ry="3.5" fill="#1E293B"/>
+                        <!-- Cabeza -->
+                        ${grazing
+                            ? `<g transform="translate(30, 11) rotate(32)"><rect x="0" y="-4" width="11" height="9" rx="3" fill="#F8FAFC"/><rect x="7" y="-2" width="4" height="6" rx="1.5" fill="#FBCFE8"/><circle cx="5" cy="-1" r="1" fill="#0F172A"/></g>`
+                            : `<g transform="translate(29, 0)"><rect x="0" y="0" width="11" height="9" rx="3" fill="#F8FAFC"/><rect x="7" y="2" width="4" height="6" rx="1.5" fill="#FBCFE8"/><circle cx="5" cy="3" r="1" fill="#0F172A"/></g>`
+                        }
+                    </g>
+                `;
+                const ruralBlock1 = `
+                    <g transform="translate(0, 0)">
+                        <!-- Galpón / granero lejano -->
+                        <g transform="translate(24, 126)" opacity="0.82">
+                            <polygon points="0,18 28,2 56,18" fill="#5C4033"/>
+                            <rect x="4" y="18" width="48" height="24" fill="#8C624A"/>
+                            <rect x="20" y="24" width="16" height="18" fill="#5C4033"/>
+                            <line x1="20" y1="24" x2="36" y2="42" stroke="#D6C7A9" stroke-width="1.2"/>
+                            <line x1="36" y1="24" x2="20" y2="42" stroke="#D6C7A9" stroke-width="1.2"/>
+                        </g>
+                        <!-- Árboles de campo -->
+                        <g>
+                            <rect x="148" y="132" width="5" height="34" fill="#5C4033"/>
+                            <ellipse cx="150.5" cy="122" rx="18" ry="15" fill="#2F4F3E"/>
+                            <ellipse cx="156" cy="119" rx="12" ry="10" fill="#466F56" opacity="0.85"/>
+                            <rect x="442" y="134" width="5" height="32" fill="#5C4033"/>
+                            <ellipse cx="444.5" cy="124" rx="16" ry="14" fill="#2F4F3E"/>
+                            <ellipse cx="449" cy="121" rx="10" ry="9" fill="#466F56" opacity="0.85"/>
+                        </g>
+                        ${fence(0)}
+                        <!-- Molino de viento clásico -->
+                        <g transform="translate(362, 86)" stroke="#334155" stroke-width="2" fill="none" opacity="0.88">
+                            <path d="M 8 80 L 17 20 L 26 80"/>
+                            <line x1="11" y1="60" x2="23" y2="60"/>
+                            <line x1="13" y1="42" x2="21" y2="42"/>
+                            <line x1="11" y1="60" x2="21" y2="42" stroke-width="1.2"/>
+                            <line x1="23" y1="60" x2="13" y2="42" stroke-width="1.2"/>
+                            <circle cx="17" cy="18" r="11" stroke="#475569" stroke-width="1.5" opacity="0.7"/>
+                            <circle cx="17" cy="18" r="3" fill="#334155"/>
+                            <line x1="17" y1="18" x2="6" y2="8"/><line x1="17" y1="18" x2="28" y2="8"/>
+                            <line x1="17" y1="18" x2="6" y2="28"/><line x1="17" y1="18" x2="28" y2="28"/>
+                            <line x1="17" y1="18" x2="17" y2="4"/><line x1="17" y1="18" x2="17" y2="32"/>
+                        </g>
+                        <!-- Rollos de heno con sombra -->
+                        <g>
+                            <ellipse cx="94" cy="162" rx="18" ry="6.5" fill="#9A7E42" opacity="0.8"/>
+                            <ellipse cx="94" cy="161" rx="14" ry="5" fill="#C6A463"/>
+                            <circle cx="94" cy="161" r="2.5" fill="#9A7E42"/>
+                            <ellipse cx="418" cy="162" rx="20" ry="7" fill="#9A7E42" opacity="0.8"/>
+                            <ellipse cx="418" cy="161" rx="16" ry="5.5" fill="#C6A463"/>
+                            <circle cx="418" cy="161" r="2.5" fill="#9A7E42"/>
+                        </g>
+                    </g>
+                `;
+                const ruralBlock2 = `
+                    <g transform="translate(480, 0)">
+                        <!-- Zona de ganado con pastizal, vacas y bebedero -->
+                        <rect x="0" y="138" width="480" height="28" fill="#5D7B42" opacity="0.6"/>
+                        ${cow(44, 134, false)}
+                        ${cow(108, 137, true)}
+                        ${cow(278, 133, false)}
+                        ${cow(346, 136, true)}
+                        <!-- Bebedero australiano -->
+                        <g transform="translate(186, 146)">
+                            <rect x="0" y="4" width="56" height="12" rx="2" fill="#94A3B8"/>
+                            <ellipse cx="28" cy="4" rx="28" ry="3.5" fill="#38BDF8" opacity="0.85"/>
+                        </g>
+                        <g>
+                            <rect x="424" y="130" width="5" height="36" fill="#5C4033"/>
+                            <ellipse cx="426.5" cy="118" rx="20" ry="16" fill="#2F4F3E"/>
+                            <ellipse cx="432" cy="114" rx="13" ry="11" fill="#466F56" opacity="0.85"/>
+                        </g>
+                        ${fence(0)}
+                    </g>
+                `;
+                const ruralBlock3 = `
+                    <g transform="translate(960, 0)">
+                        <!-- Campo sembrado con hileras doradas de trigo/soja -->
+                        <rect x="0" y="140" width="480" height="24" fill="#B59B52" opacity="0.72"/>
+                        <g stroke="#D9BC6A" stroke-width="2.2" opacity="0.85">
+                            <line x1="0" y1="145" x2="290" y2="145"/>
+                            <line x1="0" y1="150" x2="290" y2="150"/>
+                            <line x1="0" y1="155" x2="290" y2="155"/>
+                            <line x1="0" y1="160" x2="290" y2="160"/>
+                        </g>
+                        <!-- Silobolsas -->
+                        <rect x="312" y="144" width="76" height="13" rx="6.5" fill="#E2E8F0"/>
+                        <rect x="398" y="146" width="64" height="11" rx="5.5" fill="#CBD5E1"/>
+                        <!-- Árbol solitario -->
+                        <rect x="234" y="130" width="5" height="36" fill="#5C4033"/>
+                        <ellipse cx="236.5" cy="118" rx="18" ry="15" fill="#2F4F3E"/>
+                        <ellipse cx="241" cy="114" rx="11" ry="9" fill="#466F56" opacity="0.85"/>
+                        ${fence(0)}
+                    </g>
+                `;
+                const ruralStrip = `${ruralBlock1}${ruralBlock2}${ruralBlock3}`;
+                return `${ruralStrip}<g transform="translate(1440, 0)">${ruralStrip}</g>`;
+            } else if (envKey === 'route') {
+                content = `
+                    <!-- Árboles y silobolsa a lo lejos -->
+                    <g opacity="0.65">
+                        <ellipse cx="88" cy="146" rx="22" ry="12" fill="#3E5C4E"/>
+                        <ellipse cx="118" cy="148" rx="18" ry="10" fill="#4E6F5E"/>
+                        <rect x="210" y="146" width="54" height="11" rx="5.5" fill="#E2E8F0"/>
+                    </g>
+                    <!-- Guardrail continuo + postes delineadores con refractario -->
+                    <g stroke="#CBD5E1" stroke-width="2.8" opacity="0.8">
+                        <line x1="0" y1="154" x2="480" y2="154"/>
+                    </g>
+                    <g fill="#475569">
+                        <rect x="38" y="152" width="4" height="12"/><rect x="118" y="152" width="4" height="12"/>
+                        <rect x="198" y="152" width="4" height="12"/><rect x="278" y="152" width="4" height="12"/>
+                        <rect x="358" y="152" width="4" height="12"/><rect x="438" y="152" width="4" height="12"/>
+                    </g>
+                    <g fill="#F97316" opacity="0.9">
+                        <rect x="39" y="153" width="2" height="4"/><rect x="199" y="153" width="2" height="4"/>
+                        <rect x="359" y="153" width="2" height="4"/>
+                    </g>
+                    <!-- Cartel oficial de Ruta 5 -->
+                    <g transform="translate(382, 102)">
+                        <rect x="16.5" y="26" width="3.5" height="36" fill="#475569"/>
+                        <rect x="0" y="0" width="36" height="28" rx="5" fill="#F6F5F0" stroke="#1E293B" stroke-width="2.2"/>
+                        <text x="18" y="18" text-anchor="middle" fill="#1E293B" font-size="11.5" font-weight="900">R5</text>
+                        <rect x="8" y="21" width="20" height="2.5" rx="1" fill="#1E293B" opacity="0.7"/>
+                    </g>
+                    <!-- Poste mojón km -->
+                    <g transform="translate(148, 142)">
+                        <rect x="0" y="0" width="12" height="20" rx="2" fill="#F6F5F0" stroke="#334155" stroke-width="1"/>
+                        <rect x="0" y="0" width="12" height="6" rx="1" fill="#1D4ED8"/>
+                    </g>
+                `;
+            } else if (envKey === 'coast') {
+                content = `
+                    <!-- Mar / río con reflejos y olas -->
+                    <rect x="0" y="136" width="480" height="32" fill="#1A5670" opacity="0.82"/>
+                    <g stroke="#BAE6FD" stroke-width="1.6" stroke-linecap="round" opacity="0.6">
+                        <path d="M 24 146 Q 48 142 72 146"/>
+                        <path d="M 164 152 Q 194 148 224 152"/>
+                        <path d="M 320 145 Q 350 141 380 145"/>
+                        <path d="M 418 156 Q 442 152 466 156"/>
+                    </g>
+                    <!-- Velero en el horizonte -->
+                    <g transform="translate(268, 118)" opacity="0.85">
+                        <polygon points="0,18 22,18 18,22 4,22" fill="#F6F5F0"/>
+                        <polygon points="10,2 10,16 20,16" fill="#F6F5F0"/>
+                        <polygon points="9,6 9,16 2,16" fill="#E2E8F0"/>
+                    </g>
+                    <!-- Faro clásico con haz de luz nocturno -->
+                    <g transform="translate(88, 96)" opacity="0.9">
+                        ${isDarkSky ? `<polygon points="12,5 86,-12 86,22" fill="#FEF08A" opacity="0.18"/>` : ''}
+                        <polygon points="7,40 17,40 14.5,9 9.5,9" fill="#F6F5F0"/>
+                        <rect x="9" y="18" width="6" height="6" fill="#C2644F"/>
+                        <rect x="8" y="29" width="8" height="5" fill="#C2644F"/>
+                        <rect x="8.5" y="4" width="7" height="5" fill="#132A24"/>
+                        <circle cx="12" cy="6.5" r="2.6" fill="#FEF08A"/>
+                    </g>
+                    <!-- Baranda costera -->
+                    <g stroke="#F1F5F9" stroke-width="1.8" opacity="0.65">
+                        <line x1="0" y1="160" x2="480" y2="160"/>
+                        <line x1="30" y1="160" x2="30" y2="168"/><line x1="90" y1="160" x2="90" y2="168"/>
+                        <line x1="150" y1="160" x2="150" y2="168"/><line x1="210" y1="160" x2="210" y2="168"/>
+                        <line x1="270" y1="160" x2="270" y2="168"/><line x1="330" y1="160" x2="330" y2="168"/>
+                        <line x1="390" y1="160" x2="390" y2="168"/><line x1="450" y1="160" x2="450" y2="168"/>
+                    </g>
+                `;
+            } else if (envKey === 'ribera') {
+                content = `
+                    <!-- Río Luján: agua calma verde-azulada con reflejos suaves -->
+                    <rect x="0" y="142" width="480" height="24" fill="#2A6B6B" opacity="0.88"/>
+                    <g stroke="#A7F3D0" stroke-width="1.2" stroke-linecap="round" opacity="0.45">
+                        <path d="M 18 150 Q 44 148 70 150"/>
+                        <path d="M 140 156 Q 170 154 200 156"/>
+                        <path d="M 296 149 Q 326 147 356 149"/>
+                        <path d="M 404 157 Q 430 155 456 157"/>
+                    </g>
+                    <!-- Muelle de madera sobre la orilla -->
+                    <g transform="translate(212, 136)">
+                        <rect x="0" y="6" width="54" height="5" rx="1" fill="#7C5A3A"/>
+                        <rect x="6" y="11" width="4" height="17" fill="#5C4033"/>
+                        <rect x="26" y="11" width="4" height="17" fill="#5C4033"/>
+                        <rect x="44" y="11" width="4" height="17" fill="#5C4033"/>
+                        <rect x="4" y="2" width="3" height="5" fill="#5C4033"/>
+                        <rect x="46" y="2" width="3" height="5" fill="#5C4033"/>
+                    </g>
+                    <!-- Botecito a remo en el río -->
+                    <g transform="translate(284, 136)" opacity="0.9">
+                        <path d="M 0 12 Q 18 18 36 12 L 32 7 L 4 7 Z" fill="#C2644F"/>
+                        <line x1="12" y1="8" x2="24" y2="8" stroke="#F6F5F0" stroke-width="1.5"/>
+                    </g>
+                    <!-- Sauces llorones en la ribera -->
+                    <g>
+                        <rect x="68" y="122" width="6" height="44" fill="#5C4033"/>
+                        <ellipse cx="71" cy="112" rx="26" ry="18" fill="#2F5947"/>
+                        <g stroke="#4E7D5E" stroke-width="2" stroke-linecap="round" opacity="0.9">
+                            <path d="M 52 116 Q 48 134 50 148"/>
+                            <path d="M 60 118 Q 57 136 59 152"/>
+                            <path d="M 82 118 Q 85 136 83 150"/>
+                            <path d="M 90 116 Q 94 134 92 146"/>
+                        </g>
+                    </g>
+                    <g>
+                        <rect x="386" y="126" width="5.5" height="40" fill="#5C4033"/>
+                        <ellipse cx="389" cy="116" rx="22" ry="15" fill="#2E594D"/>
+                        <g stroke="#4E7D5E" stroke-width="1.8" stroke-linecap="round" opacity="0.9">
+                            <path d="M 372 120 Q 368 136 370 148"/>
+                            <path d="M 380 122 Q 378 138 380 150"/>
+                            <path d="M 398 122 Q 401 138 399 150"/>
+                            <path d="M 406 120 Q 410 136 408 146"/>
+                        </g>
+                    </g>
+                    <!-- Juncos / totoras en el borde del agua -->
+                    <g stroke="#5F7D4E" stroke-width="2" stroke-linecap="round">
+                        <line x1="22" y1="162" x2="19" y2="144"/><line x1="28" y1="162" x2="31" y2="142"/>
+                        <line x1="128" y1="162" x2="125" y2="146"/><line x1="134" y1="162" x2="137" y2="143"/>
+                        <line x1="336" y1="162" x2="334" y2="145"/><line x1="342" y1="162" x2="345" y2="142"/>
+                        <line x1="446" y1="162" x2="443" y2="144"/><line x1="452" y1="162" x2="455" y2="146"/>
+                    </g>
+                `;
+            } else {
+                // Parque: ciclo largo de 3 tramos (1440px) con árboles en capas, bancos, faroles, glorieta y cruce de río con puente de madera
+                const parkTree = (tx, scale = 1, variant = 0) => `
+                    <g transform="translate(${tx}, 166) scale(${scale})">
+                        <rect x="-3" y="-42" width="6" height="42" rx="1" fill="#5C4033"/>
+                        <circle cx="0" cy="-52" r="22" fill="${variant ? '#1F473A' : '#234A3C'}"/>
+                        <circle cx="${variant ? -9 : 8}" cy="${variant ? -58 : -57}" r="14" fill="${variant ? '#3D725F' : '#2E594D'}"/>
+                        <circle cx="${variant ? 8 : -7}" cy="${variant ? -56 : -59}" r="13" fill="${variant ? '#2E594D' : '#3D725F'}"/>
+                    </g>
+                `;
+                const parkBench = (bx) => `
+                    <g transform="translate(${bx}, 150)">
+                        <rect x="0" y="0" width="32" height="4" rx="1" fill="#8C6239"/>
+                        <rect x="0" y="6" width="32" height="4" rx="1" fill="#A07144"/>
+                        <rect x="4" y="10" width="3" height="6" fill="#334155"/>
+                        <rect x="25" y="10" width="3" height="6" fill="#334155"/>
+                    </g>
+                `;
+                const parkLamp = (lx) => `
+                    <g transform="translate(${lx}, 166)">
+                        <rect x="-1.5" y="-44" width="3" height="44" fill="#334155"/>
+                        <path d="M -1.5 -44 Q 6 -48 12 -44" fill="none" stroke="#334155" stroke-width="2.2"/>
+                        <g transform="translate(12, -43)">${lampGlow}</g>
+                    </g>
+                `;
+                const parkBush = (cx, rx) => `
+                    <g fill="#2E594D" opacity="0.88">
+                        <ellipse cx="${cx}" cy="162" rx="${rx}" ry="9"/>
+                        <ellipse cx="${cx - rx * 0.35}" cy="160" rx="${rx * 0.55}" ry="7" fill="#3D725F"/>
+                        <circle cx="${cx + rx * 0.25}" cy="159" r="2" fill="#FDE68A" opacity="0.9"/>
+                        <circle cx="${cx - rx * 0.1}" cy="157" r="1.8" fill="#FCA5A5" opacity="0.85"/>
+                    </g>
+                `;
+                const parkBlock1 = `
+                    <g transform="translate(0, 0)">
+                        ${parkBush(44, 22)}${parkBush(288, 26)}${parkBush(438, 20)}
+                        ${parkTree(72, 1.0, 0)}
+                        ${parkLamp(136)}
+                        ${parkBench(182)}
+                        ${parkTree(248, 0.88, 1)}
+                        <!-- Cartel de madera del parque -->
+                        <g transform="translate(302, 134)">
+                            <rect x="6" y="14" width="3.5" height="18" fill="#5C4033"/>
+                            <rect x="0" y="0" width="16" height="14" rx="2" fill="#8C6239" stroke="#5C4033" stroke-width="1"/>
+                            <line x1="3" y1="5" x2="13" y2="5" stroke="#F6F5F0" stroke-width="1.2"/>
+                            <line x1="3" y1="9" x2="11" y2="9" stroke="#F6F5F0" stroke-width="1.2"/>
+                        </g>
+                        <!-- Bebedero de parque -->
+                        <g transform="translate(332, 146)">
+                            <rect x="4" y="4" width="6" height="16" fill="#94A3B8"/>
+                            <rect x="0" y="0" width="14" height="5" rx="2" fill="#CBD5E1"/>
+                            <path d="M 7 0 Q 9 -5 12 -1" fill="none" stroke="#38BDF8" stroke-width="1.5"/>
+                        </g>
+                        ${parkLamp(386)}
+                        ${parkTree(424, 1.05, 0)}
+                    </g>
+                `;
+                const parkBlock2 = `
+                    <g transform="translate(480, 0)">
+                        ${parkTree(56, 0.95, 1)}
+                        ${parkBush(102, 18)}
+                        <!-- Baranda trasera del puente de madera sobre el río -->
+                        <g transform="translate(120, 128)">
+                            <path d="M 4 28 Q 120 12 236 28" fill="none" stroke="#6D4C2F" stroke-width="3.2" stroke-linecap="round"/>
+                            <path d="M 8 34 Q 120 20 232 34" fill="none" stroke="#7C5A3A" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+                            <line x1="12" y1="28" x2="12" y2="42" stroke="#5C4033" stroke-width="3"/>
+                            <line x1="56" y1="22" x2="56" y2="42" stroke="#5C4033" stroke-width="2.6"/>
+                            <line x1="100" y1="19" x2="100" y2="42" stroke="#5C4033" stroke-width="2.6"/>
+                            <line x1="140" y1="19" x2="140" y2="42" stroke="#5C4033" stroke-width="2.6"/>
+                            <line x1="184" y1="22" x2="184" y2="42" stroke="#5C4033" stroke-width="2.6"/>
+                            <line x1="228" y1="28" x2="228" y2="42" stroke="#5C4033" stroke-width="3"/>
+                        </g>
+                        ${parkBush(382, 20)}
+                        ${parkLamp(408)}
+                        ${parkTree(442, 0.92, 0)}
+                    </g>
+                `;
+                const parkBlock3 = `
+                    <g transform="translate(960, 0)">
+                        ${parkBush(38, 22)}${parkBush(348, 24)}
+                        ${parkTree(88, 1.04, 0)}
+                        ${parkBench(136)}
+                        <!-- Glorieta / pérgola de parque -->
+                        <g transform="translate(206, 108)">
+                            <polygon points="-6,20 36,0 78,20" fill="#234A3C"/>
+                            <rect x="6" y="20" width="5" height="38" fill="#5C4033"/>
+                            <rect x="61" y="20" width="5" height="38" fill="#5C4033"/>
+                            <rect x="0" y="54" width="72" height="5" rx="1" fill="#8C6239"/>
+                            <rect x="18" y="42" width="36" height="4" rx="1" fill="#A07144"/>
+                        </g>
+                        ${parkLamp(308)}
+                        ${parkBench(366)}
+                        ${parkTree(426, 0.95, 1)}
+                    </g>
+                `;
+                const parkStrip = `${parkBlock1}${parkBlock2}${parkBlock3}`;
+                return `${parkStrip}<g transform="translate(1440, 0)">${parkStrip}</g>`;
+            }
+            return `${content}<g transform="translate(480, 0)">${content}</g>`;
+        }
+
+        function buildTrafficSVG(envKey, isDarkSky) {
+            const hl = isDarkSky ? `<polygon points="36,10 66,4 66,18" fill="#FEF08A" opacity="0.28"/><circle cx="36" cy="11" r="2" fill="#FEF08A"/>` : '';
+            const hlLeft = isDarkSky ? `<polygon points="0,10 -30,4 -30,18" fill="#FEF08A" opacity="0.28"/><circle cx="0" cy="11" r="2" fill="#FEF08A"/>` : '';
+            if (envKey === 'route') {
+                return `
+                    <!-- Tráfico de Ruta sobre la autopista asfaltada (detrás del zorro) -->
+                    <g class="fx-traffic-l" style="animation-duration: 15s;">
+                        <g transform="translate(0, 126) scale(1.18)">
+                            <rect x="4" y="4" width="44" height="18" rx="2" fill="#E2E8F0"/>
+                            <rect x="4" y="18" width="44" height="4" fill="#94A3B8"/>
+                            <rect x="48" y="8" width="12" height="14" rx="2" fill="#C2644F"/>
+                            <rect x="52" y="10" width="6" height="5" fill="#0F172A"/>
+                            <circle cx="14" cy="23" r="3.2" fill="#0F172A"/><circle cx="38" cy="23" r="3.2" fill="#0F172A"/><circle cx="54" cy="23" r="3.2" fill="#0F172A"/>
+                            ${hl}
+                        </g>
+                    </g>
+                    <g class="fx-traffic-r" style="animation-duration: 11s; animation-delay: -4s;">
+                        <g transform="translate(0, 140) scale(1.05)">
+                            <path d="M 4 14 L 10 6 L 26 6 L 34 14 Z" fill="#3B82F6"/>
+                            <rect x="0" y="12" width="38" height="9" rx="2" fill="#2563EB"/>
+                            <rect x="11" y="8" width="14" height="4" fill="#0F172A"/>
+                            <circle cx="9" cy="22" r="3" fill="#0F172A"/><circle cx="29" cy="22" r="3" fill="#0F172A"/>
+                            ${hlLeft}
+                        </g>
+                    </g>
+                    <g class="fx-traffic-l" style="animation-duration: 21s; animation-delay: -10s;">
+                        <g transform="translate(0, 129) scale(1.18)">
+                            <rect x="0" y="2" width="58" height="20" rx="3" fill="#F8FAFC"/>
+                            <rect x="0" y="15" width="58" height="4" fill="#0284C7"/>
+                            <g fill="#0F172A" opacity="0.8">
+                                <rect x="4" y="6" width="8" height="6" rx="1"/><rect x="15" y="6" width="8" height="6" rx="1"/>
+                                <rect x="26" y="6" width="8" height="6" rx="1"/><rect x="37" y="6" width="8" height="6" rx="1"/>
+                                <rect x="48" y="6" width="7" height="7" rx="1"/>
+                            </g>
+                            <circle cx="12" cy="23" r="3.2" fill="#0F172A"/><circle cx="46" cy="23" r="3.2" fill="#0F172A"/>
+                            ${hl}
+                        </g>
+                    </g>
+                `;
+            }
+            if (envKey === 'city') {
+                return `
+                    <!-- Tráfico de Ciudad sobre la calle asfaltada detrás del cordón -->
+                    <g class="fx-traffic-r" style="animation-duration: 12s;">
+                        <g transform="translate(0, 146) scale(1.0)">
+                            <rect x="0" y="4" width="36" height="16" rx="2.5" fill="#F8FAFC"/>
+                            <rect x="24" y="6" width="9" height="6" rx="1" fill="#0F172A"/>
+                            <rect x="0" y="14" width="36" height="2.5" fill="#2E594D"/>
+                            <circle cx="8" cy="21" r="3" fill="#0F172A"/><circle cx="28" cy="21" r="3" fill="#0F172A"/>
+                            ${hl}
+                        </g>
+                    </g>
+                    <g class="fx-traffic-l" style="animation-duration: 16s; animation-delay: -6s;">
+                        <g transform="translate(0, 148) scale(0.95)">
+                            <path d="M 6 12 L 12 4 L 28 4 L 36 12 Z" fill="#C2644F"/>
+                            <rect x="0" y="10" width="40" height="9" rx="2" fill="#9A4A38"/>
+                            <circle cx="10" cy="20" r="3" fill="#0F172A"/><circle cx="30" cy="20" r="3" fill="#0F172A"/>
+                            ${hlLeft}
+                        </g>
+                    </g>
+                `;
+            }
+            if (envKey === 'rural') {
+                return `
+                    <!-- Tráfico Rural: máximo 1 vehículo en escena a la vez (ciclo de 64s desfasado 16s) -->
+                    <g class="fx-rural-l" style="animation-delay: 0s;">
+                        <g transform="translate(0, 118) scale(2.15)">
+                            <rect x="10" y="6" width="12" height="10" rx="1" fill="#15803D"/>
+                            <rect x="22" y="11" width="14" height="6" rx="1" fill="#16A34A"/>
+                            <rect x="12" y="8" width="8" height="5" fill="#0F172A"/>
+                            <circle cx="14" cy="18" r="5" fill="#0F172A"/><circle cx="14" cy="18" r="2" fill="#FACC15"/>
+                            <circle cx="32" cy="19" r="3.2" fill="#0F172A"/>
+                        </g>
+                    </g>
+                    <g class="fx-rural-r" style="animation-delay: -16s;">
+                        <g transform="translate(0, 124) scale(1.9)">
+                            <rect x="0" y="10" width="38" height="9" rx="2" fill="#475569"/>
+                            <path d="M 10 10 L 14 4 L 28 4 L 32 10 Z" fill="#334155"/>
+                            <circle cx="9" cy="20" r="3.6" fill="#0F172A"/><circle cx="29" cy="20" r="3.6" fill="#0F172A"/>
+                        </g>
+                    </g>
+                    <g class="fx-rural-l" style="animation-delay: -32s;">
+                        <g transform="translate(0, 114) scale(1.85)">
+                            <rect x="8" y="4" width="30" height="14" rx="2" fill="#DC2626"/>
+                            <rect x="0" y="10" width="10" height="8" rx="1" fill="#991B1B"/>
+                            <rect x="30" y="6" width="6" height="6" fill="#0F172A"/>
+                            <circle cx="16" cy="20" r="4.5" fill="#0F172A"/><circle cx="34" cy="20" r="3.5" fill="#0F172A"/>
+                        </g>
+                    </g>
+                    <g class="fx-rural-r" style="animation-delay: -48s;">
+                        <g transform="translate(0, 118) scale(1.6)">
+                            <rect x="0" y="4" width="44" height="16" rx="2" fill="#D97706"/>
+                            <rect x="44" y="8" width="12" height="12" rx="2" fill="#B45309"/>
+                            <circle cx="12" cy="22" r="3.5" fill="#0F172A"/><circle cx="36" cy="22" r="3.5" fill="#0F172A"/><circle cx="52" cy="22" r="3.5" fill="#0F172A"/>
+                        </g>
+                    </g>
+                `;
+            }
+            return '';
+        }
+
+        function buildWeatherOverlay(weather) {
+            if (weather === 'rainy' || weather === 'storm') {
+                return `
+                    ${weather === 'storm' ? `<rect width="480" height="220" fill="#E0F2FE" class="fx-flash"/>` : ''}
+                    <g stroke="#BAE6FD" stroke-width="1.6" stroke-linecap="round" opacity="0.8">
+                        <line x1="60" y1="0" x2="48" y2="38" class="fx-rain-1"/>
+                        <line x1="140" y1="10" x2="128" y2="48" class="fx-rain-2"/>
+                        <line x1="220" y1="0" x2="208" y2="38" class="fx-rain-3"/>
+                        <line x1="310" y1="12" x2="298" y2="50" class="fx-rain-1"/>
+                        <line x1="400" y1="0" x2="388" y2="38" class="fx-rain-2"/>
+                    </g>
+                `;
+            }
+            if (weather === 'windy') {
+                return `
+                    <g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.65">
+                        <path d="M 80 48 Q 130 40 180 48" class="fx-wind"/>
+                        <path d="M 280 78 Q 340 70 400 78" class="fx-wind" style="animation-delay:0.5s"/>
+                    </g>
+                `;
+            }
+            if (weather === 'cold') {
+                return `
+                    <g fill="#FFFFFF" opacity="0.9">
+                        <circle cx="80" cy="20" r="2.2" class="fx-snow"/>
+                        <circle cx="190" cy="10" r="2.6" class="fx-snow" style="animation-delay:0.6s"/>
+                        <circle cx="310" cy="18" r="2" class="fx-snow" style="animation-delay:1.1s"/>
+                        <circle cx="420" cy="8" r="2.4" class="fx-snow" style="animation-delay:0.3s"/>
+                    </g>
+                `;
+            }
+            return '';
+        }
+
+        function buildFoxCharacter(act, rpe, meta, isDarkSky) {
+            const p = PALETTE;
+            let earTilt = 0;
+            let blush = '';
+            let eyeMarkup = `<circle cx="113" cy="67" r="3.4" fill="${p.dark}"/><circle cx="112" cy="65.8" r="1.1" fill="#FFFFFF"/>`;
+            let mouthMarkup = `<path d="M 118 81 Q 124 84 129 80" fill="none" stroke="${p.dark}" stroke-width="2.1" stroke-linecap="round"/>`;
+            let sweat = '';
+            let breathFx = '';
+
+            if (rpe <= 3) {
+                earTilt = 6;
+                eyeMarkup = `<path d="M 108 68 Q 113 62 118 68" fill="none" stroke="${p.dark}" stroke-width="2.4" stroke-linecap="round"/>`;
+                mouthMarkup = `<path d="M 117 80 Q 123 86 130 79" fill="none" stroke="${p.dark}" stroke-width="2.2" stroke-linecap="round"/>`;
+            } else if (rpe <= 6) {
+                earTilt = 0;
+                eyeMarkup = `<circle cx="113" cy="67" r="3.4" fill="${p.dark}"/><circle cx="112" cy="65.8" r="1.1" fill="#FFFFFF"/>`;
+                mouthMarkup = `<path d="M 118 81 Q 124 83 129 80" fill="none" stroke="${p.dark}" stroke-width="2.1" stroke-linecap="round"/>`;
+            } else if (rpe === 7) {
+                earTilt = -10;
+                eyeMarkup = `<circle cx="113" cy="67" r="3.3" fill="${p.dark}"/><line x1="108" y1="60" x2="118" y2="63" stroke="${p.dark}" stroke-width="2.2" stroke-linecap="round"/>`;
+                mouthMarkup = `<line x1="118" y1="81" x2="128" y2="81" stroke="${p.dark}" stroke-width="2.2" stroke-linecap="round"/>`;
+                sweat = `<path d="M 134 54 Q 139 62 134 67 Q 129 62 134 54 Z" fill="#38BDF8" class="fx-sweat"/>`;
+            } else if (rpe <= 9) {
+                earTilt = -22;
+                blush = `<ellipse cx="112" cy="77" rx="7" ry="4" fill="#F87171" opacity="0.48"/>`;
+                eyeMarkup = `<circle cx="113" cy="67" r="3.3" fill="${p.dark}"/><line x1="107" y1="59" x2="119" y2="64" stroke="${p.dark}" stroke-width="2.4" stroke-linecap="round"/>`;
+                mouthMarkup = `<path d="M 117 79 Q 123 88 129 79 Z" fill="${p.dark}"/><path d="M 120 82 Q 123 88 126 82 Z" fill="#F87171"/>`;
+                sweat = `
+                    <path d="M 134 52 Q 140 61 134 67 Q 128 61 134 52 Z" fill="#38BDF8" class="fx-sweat"/>
+                    <path d="M 92 50 Q 96 57 92 61 Q 88 57 92 50 Z" fill="#7DD3FC" class="fx-sweat" style="animation-delay:0.4s"/>
+                `;
+                breathFx = `<circle cx="136" cy="80" r="3.4" fill="#E2E8F0" opacity="0.7" class="fx-breath"/>`;
+            } else {
+                // RPE 10: Detonado (ojos X, orejas muy caídas, rubor fuerte, mucho sudor y jadeo)
+                earTilt = -34;
+                blush = `<ellipse cx="112" cy="77" rx="8.5" ry="4.6" fill="#EF4444" opacity="0.58"/>`;
+                eyeMarkup = `<text x="108" y="72" fill="${p.dark}" font-size="12" font-weight="900">X</text>`;
+                mouthMarkup = `<path d="M 116 82 Q 120 77 124 82 Q 127 85 130 80" fill="none" stroke="${p.dark}" stroke-width="2.3" stroke-linecap="round"/>`;
+                sweat = `
+                    <path d="M 134 50 Q 141 60 134 66 Q 127 60 134 50 Z" fill="#38BDF8" class="fx-sweat"/>
+                    <path d="M 90 48 Q 95 56 90 61 Q 85 56 90 48 Z" fill="#38BDF8" class="fx-sweat" style="animation-delay:0.25s"/>
+                    <path d="M 78 60 Q 82 67 78 71 Q 74 67 78 60 Z" fill="#7DD3FC" class="fx-sweat" style="animation-delay:0.55s"/>
+                `;
+                breathFx = `
+                    <g class="fx-breath" fill="#E2E8F0" opacity="0.88">
+                        <circle cx="137" cy="80" r="4"/>
+                        <circle cx="143" cy="77" r="3"/>
+                    </g>
+                `;
+            }
+            if (activeWeather === 'hot' && rpe < 7) {
+                sweat += `<path d="M 134 55 Q 139 63 134 68 Q 129 63 134 55 Z" fill="#38BDF8" class="fx-sweat"/>`;
+                blush = blush || `<ellipse cx="112" cy="77" rx="6.5" ry="3.6" fill="#F87171" opacity="0.4"/>`;
+            }
+
+            if (act === 'cycling') {
+                const leanBike = Math.min(34, 18 + Math.max(0, rpe - 3) * 2.4);
+                const bobDur = (rpe >= 8 ? meta.speed * 0.72 : meta.speed * 1.1).toFixed(2);
+                const bikeLights = isDarkSky ? `
+                    <!-- Luz delantera (cono de luz + faro) -->
+                    <polygon points="134,124 275,92 275,168" fill="url(#bike-headlight-beam)" opacity="0.75"/>
+                    <circle cx="133" cy="124" r="3.6" fill="#FEF08A"/>
+                    <circle cx="133" cy="124" r="6.5" fill="#FEF08A" opacity="0.32"/>
+                    <!-- Luz trasera roja con halo y destello -->
+                    <g class="fx-taillight">
+                        <rect x="68" y="131" width="6" height="5" rx="1.8" fill="#EF4444"/>
+                        <circle cx="71" cy="133.5" r="8" fill="#EF4444" opacity="0.42"/>
+                        <polygon points="68,133.5 32,121 32,146" fill="#EF4444" opacity="0.18"/>
+                    </g>
+                ` : '';
+                return `
+                    <g transform="translate(148, 20) scale(0.94)">
+                        <g class="anim-bob" style="animation-duration:${bobDur}s">
+                            ${bikeLights}
+                            <ellipse cx="101" cy="182" rx="52" ry="4.5" fill="#000" opacity="0.22"/>
+                            <!-- Ruedas -->
+                            <g class="anim-wheel" style="animation-duration:${(meta.speed * 1.0).toFixed(2)}s">
+                                <circle cx="64" cy="160" r="19" fill="none" stroke="${p.dark}" stroke-width="3.6"/>
+                                <circle cx="64" cy="160" r="3" fill="${p.dark}"/>
+                                <line x1="64" y1="142" x2="64" y2="178" stroke="${p.sageLight}" stroke-width="1.2"/>
+                                <line x1="46" y1="160" x2="82" y2="160" stroke="${p.sageLight}" stroke-width="1.2"/>
+                            </g>
+                            <g class="anim-wheel" style="animation-duration:${(meta.speed * 1.0).toFixed(2)}s">
+                                <circle cx="138" cy="160" r="19" fill="none" stroke="${p.dark}" stroke-width="3.6"/>
+                                <circle cx="138" cy="160" r="3" fill="${p.dark}"/>
+                                <line x1="138" y1="142" x2="138" y2="178" stroke="${p.sageLight}" stroke-width="1.2"/>
+                                <line x1="120" y1="160" x2="156" y2="160" stroke="${p.sageLight}" stroke-width="1.2"/>
+                            </g>
+                            <!-- Cuadro completo, asiento y manubrio -->
+                            <polygon points="64,160 88,134 98,158" fill="none" stroke="${p.fur}" stroke-width="3.2" stroke-linejoin="round"/>
+                            <line x1="88" y1="134" x2="122" y2="134" stroke="${p.fur}" stroke-width="3.2" stroke-linecap="round"/>
+                            <line x1="98" y1="158" x2="122" y2="134" stroke="${p.fur}" stroke-width="3.2" stroke-linecap="round"/>
+                            <line x1="119" y1="126" x2="138" y2="160" stroke="${p.dark}" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Asiento -->
+                            <line x1="88" y1="134" x2="84" y2="124" stroke="${p.dark}" stroke-width="2.6"/>
+                            <path d="M 76 124 L 93 124" stroke="${p.dark}" stroke-width="4" stroke-linecap="round"/>
+                            <!-- Manubrio -->
+                            <path d="M 119 126 L 128 122 Q 134 122 132 130" fill="none" stroke="${p.dark}" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Plato / corona -->
+                            <circle cx="98" cy="158" r="6" fill="${p.dark}"/>
+                            <circle cx="98" cy="158" r="2.2" fill="${p.cream}"/>
+                            <!-- Cola con punta crema -->
+                            <g class="anim-tail" style="animation-duration:${(meta.speed * 1.4).toFixed(2)}s">
+                                <path d="M 82 124 Q 46 122 44 96 Q 43 82 56 84 Q 70 86 82 115 Z" fill="${p.fur}"/>
+                                <path d="M 44 96 Q 43 82 56 84 Q 58 92 49 101 Z" fill="${p.cream}"/>
+                            </g>
+                            <!-- Pierna trasera (IK) -->
+                            <g id="bike-leg-back">
+                                <path id="bike-thigh-back" d="M 90 128 L 100 142 L 98 158" fill="none" stroke="${p.furDark}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <g id="bike-shoe-back">
+                                    <rect x="-7" y="-4" width="14" height="6" rx="3" fill="${p.cream}"/>
+                                    <rect x="-7" y="1" width="14" height="2.4" rx="1" fill="${p.dark}"/>
+                                </g>
+                            </g>
+                            <!-- Torso inclinado (se inclina más cuando más cuesta) -->
+                            <g transform="rotate(${leanBike} 96 120)">
+                                <path d="M 85 96 L 107 96 L 109 128 L 83 128 Z" fill="${meta.jersey}"/>
+                                <rect x="84" y="109" width="24" height="5" fill="${p.dark}"/>
+                                <path d="M 83 127 L 109 127 L 110 137 L 82 137 Z" fill="${p.dark}"/>
+                            </g>
+                            <!-- Brazo al manubrio -->
+                            <path d="M 102 103 L 118 116 L 128 122" fill="none" stroke="${p.fur}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="128" cy="122" r="4" fill="${p.cream}"/>
+                            <!-- Biela y pierna delantera (IK) -->
+                            <line id="bike-crank-front" x1="98" y1="158" x2="108" y2="158" stroke="${p.cream}" stroke-width="2.4" stroke-linecap="round"/>
+                            <g id="bike-leg-front">
+                                <path id="bike-thigh-front" d="M 90 128 L 104 142 L 108 158" fill="none" stroke="${p.fur}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                <g id="bike-shoe-front">
+                                    <rect x="-7" y="-4" width="14" height="6" rx="3" fill="${p.cream}"/>
+                                    <rect x="-7" y="1" width="14" height="2.4" rx="1" fill="${p.dark}"/>
+                                </g>
+                            </g>
+                            <!-- Cabeza perfil con casco Fox Engine -->
+                            <g transform="translate(2, 4)">
+                                <g transform="rotate(${earTilt} 92 56)">
+                                    <polygon points="88,62 84,38 102,54" fill="${p.fur}"/>
+                                    <polygon points="90,59 87,44 99,55" fill="${p.dark}"/>
+                                </g>
+                                <ellipse cx="102" cy="70" rx="23" ry="21" fill="${p.fur}"/>
+                                <path d="M 84 74 Q 106 76 131 76 Q 124 89 102 89 Q 86 88 84 74 Z" fill="${p.cream}"/>
+                                ${blush}
+                                <!-- Casco con franja crema -->
+                                <path d="M 79 64 Q 82 43 108 45 Q 124 47 127 60 Q 104 56 79 64 Z" fill="${meta.jersey}"/>
+                                <path d="M 82 61 Q 104 54 126 59 L 126 62 Q 104 57 81 64 Z" fill="${p.cream}" opacity="0.9"/>
+                                ${eyeMarkup}
+                                <ellipse cx="132" cy="72" rx="3.4" ry="2.6" fill="${p.dark}"/>
+                                ${mouthMarkup}
+                                ${breathFx}
+                                ${sweat}
+                            </g>
+                        </g>
+                    </g>
+                `;
+            }
+
+            // Caminata y Trote en VISTA LATERAL (Perfil) real Fox Engine
+            const isRun = act === 'running';
+            const cycle = isRun ? (meta.speed * 0.85).toFixed(2) : (meta.speed * 1.45).toFixed(2);
+            const leanDeg = isRun ? Math.min(9, 3 + rpe * 0.7) : 1;
+            return `
+                <g transform="translate(152, 8) scale(0.94)">
+                    <ellipse cx="100" cy="180" rx="28" ry="4.5" fill="#000" opacity="0.22"/>
+                    <g class="anim-grounded-bob" style="animation-duration:${(isRun ? meta.speed * 0.85 : meta.speed * 1.45).toFixed(2)}s">
+                        <g transform="rotate(${leanDeg} 100 132)">
+                            <!-- Cola perfil con punta crema -->
+                            <g class="anim-tail" style="animation-duration:${cycle}s">
+                                <path d="M 88 134 Q 52 132 48 104 Q 46 88 60 90 Q 74 92 88 124 Z" fill="${p.fur}"/>
+                                <path d="M 48 104 Q 46 88 60 90 Q 62 98 53 108 Z" fill="${p.cream}"/>
+                            </g>
+                            <!-- Pierna trasera -->
+                            <g class="anim-leg-b" style="animation-duration:${cycle}s">
+                                <rect x="95" y="136" width="9" height="31" rx="4.5" fill="${p.furDark}"/>
+                                <path d="M 92 164 L 111 164 Q 114 164 114 169 L 114 173 L 92 173 Z" fill="${p.cream}"/>
+                                <rect x="92" y="170.5" width="22" height="3" rx="1" fill="${p.dark}"/>
+                            </g>
+                            <!-- Brazo trasero -->
+                            <g class="anim-arm-b" style="animation-duration:${cycle}s">
+                                <path d="M 101 106 L 109 124 L 118 129" fill="none" stroke="${p.furDark}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="118" cy="129" r="3.8" fill="${p.cream}"/>
+                            </g>
+                            <!-- Torso perfil con franja y short oscuro -->
+                            <path d="M 88 96 L 112 96 L 114 134 L 86 134 Z" fill="${meta.jersey}"/>
+                            <rect x="87" y="112" width="26" height="5" fill="${p.dark}"/>
+                            <path d="M 86 132 L 114 132 L 116 146 L 84 146 Z" fill="${p.dark}"/>
+                            <!-- Pierna delantera -->
+                            <g class="anim-leg-a" style="animation-duration:${cycle}s">
+                                <rect x="95" y="136" width="9" height="31" rx="4.5" fill="${p.fur}"/>
+                                <path d="M 92 164 L 111 164 Q 114 164 114 169 L 114 173 L 92 173 Z" fill="${p.cream}"/>
+                                <rect x="92" y="170.5" width="22" height="3" rx="1" fill="${p.dark}"/>
+                            </g>
+                            <!-- Brazo delantero -->
+                            <g class="anim-arm-a" style="animation-duration:${cycle}s">
+                                <path d="M 99 106 L 107 124 L 116 129" fill="none" stroke="${p.fur}" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="116" cy="129" r="4" fill="${p.cream}"/>
+                            </g>
+                            <!-- Cabeza perfil Fox Engine con vincha crema/salvia -->
+                            <g transform="translate(0, 6)">
+                                <g transform="rotate(${earTilt} 92 56)">
+                                    <polygon points="88,62 84,38 102,54" fill="${p.fur}"/>
+                                    <polygon points="90,59 87,44 99,55" fill="${p.dark}"/>
+                                </g>
+                                <ellipse cx="102" cy="70" rx="23" ry="21" fill="${p.fur}"/>
+                                <path d="M 84 74 Q 106 76 131 76 Q 124 89 102 89 Q 86 88 84 74 Z" fill="${p.cream}"/>
+                                ${blush}
+                                <!-- Vincha crema/salvia -->
+                                <path d="M 79 62 Q 102 58 125 62 L 125 68 Q 102 64 79 68 Z" fill="${p.cream}"/>
+                                <path d="M 79 64 Q 102 60 125 64 L 125 66.5 Q 102 62.5 79 66.5 Z" fill="${p.sage}"/>
+                                ${eyeMarkup}
+                                <ellipse cx="132" cy="72" rx="3.4" ry="2.6" fill="${p.dark}"/>
+                                ${mouthMarkup}
+                                ${breathFx}
+                                ${sweat}
+                            </g>
+                        </g>
+                    </g>
+                </g>
+            `;
+        }
+
+        // Cinemática inversa (IK) en tiempo real para que las patitas sigan la biela/pedal
+        let pedalAngle = 0;
+        let lastFrameTime = performance.now();
+        function solveBikeLegIK(hipX, hipY, footX, footY, l1, l2) {
+            const dx = footX - hipX;
+            const dy = footY - hipY;
+            const d = Math.min(l1 + l2 - 0.1, Math.max(Math.abs(l1 - l2) + 0.1, Math.hypot(dx, dy)));
+            const a = Math.atan2(dy, dx);
+            const b = Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d));
+            const kneeAngle = a - b;
+            return {
+                kneeX: hipX + Math.cos(kneeAngle) * l1,
+                kneeY: hipY + Math.sin(kneeAngle) * l1
+            };
+        }
+
+        let bikeLegAnimationFrame = 0;
+        function animateBikeLegs(now) {
+            bikeLegAnimationFrame = 0;
+            if (activeActivity !== 'cycling' || !['fox', 'journey'].includes(document.body.dataset.renderMode)) return;
+            const dt = (now - lastFrameTime) / 1000;
+            lastFrameTime = now;
+            const meta = mapRpeMeta(activeRpe);
+            const radPerSec = (Math.PI * 2) / Math.max(0.28, meta.speed * 1.0);
+            pedalAngle = (pedalAngle + radPerSec * dt) % (Math.PI * 2);
+
+            const cx = 98, cy = 158, r = 11;
+            const hipX = 90, hipY = 128;
+
+            const fx = cx + Math.cos(pedalAngle) * r;
+            const fy = cy + Math.sin(pedalAngle) * r;
+            const bx = cx + Math.cos(pedalAngle + Math.PI) * r;
+            const by = cy + Math.sin(pedalAngle + Math.PI) * r;
+
+            const fKnee = solveBikeLegIK(hipX, hipY, fx, fy, 19, 19);
+            const bKnee = solveBikeLegIK(hipX, hipY, bx, by, 19, 19);
+
+            const fThigh = document.getElementById('bike-thigh-front');
+            const fShoe = document.getElementById('bike-shoe-front');
+            const fCrank = document.getElementById('bike-crank-front');
+            const bThigh = document.getElementById('bike-thigh-back');
+            const bShoe = document.getElementById('bike-shoe-back');
+
+            if (fThigh && fShoe && fCrank) {
+                fThigh.setAttribute('d', `M ${hipX} ${hipY} L ${fKnee.kneeX.toFixed(1)} ${fKnee.kneeY.toFixed(1)} L ${fx.toFixed(1)} ${fy.toFixed(1)}`);
+                fShoe.setAttribute('transform', `translate(${fx.toFixed(1)}, ${fy.toFixed(1)})`);
+                fCrank.setAttribute('x2', fx.toFixed(1));
+                fCrank.setAttribute('y2', fy.toFixed(1));
+            }
+            if (bThigh && bShoe) {
+                bThigh.setAttribute('d', `M ${hipX} ${hipY} L ${bKnee.kneeX.toFixed(1)} ${bKnee.kneeY.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)}`);
+                bShoe.setAttribute('transform', `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`);
+            }
+            bikeLegAnimationFrame = requestAnimationFrame(animateBikeLegs);
+        }
+
+        function scheduleBikeLegAnimation() {
+            if (activeActivity === 'cycling' && ['fox', 'journey'].includes(document.body.dataset.renderMode) && !bikeLegAnimationFrame) {
+                bikeLegAnimationFrame = requestAnimationFrame(animateBikeLegs);
+            }
+        }
+
+        function setActivity(act) {
+            activeActivity = act;
+            render();
+            scheduleBikeLegAnimation();
+        }
+
+        function setRpe(val) {
+            activeRpe = parseInt(val, 10);
+            render();
+        }
+
+        function setTime(t) {
+            activeTime = t;
+            render();
+        }
+
+        function setWeather(w) {
+            activeWeather = w;
+            render();
+        }
+
+        function setEnv(e) {
+            activeEnv = e;
+            render();
+        }
+
+        function resolveAutoTimeKey() {
+            if (activeTime !== 'auto') return activeTime;
+            const h = new Date().getHours();
+            if (h < 6) return 'dawn';
+            if (h < 10) return 'sunrise';
+            if (h < 18) return 'noon';
+            if (h < 21) return 'sunset';
+            return 'midnight';
+        }
+
+        function isValidEmbeddedScene(data) {
+            if (!data || !['walking', 'running', 'cycling'].includes(data.activity)) return false;
+            if (!Number.isInteger(data.rpe) || data.rpe < 1 || data.rpe > 10) return false;
+            if (!Object.prototype.hasOwnProperty.call(TIME_CONFIGS, data.time)) return false;
+            if (!Object.prototype.hasOwnProperty.call(WEATHER_CONFIGS, data.weather)) return false;
+            if (!Object.prototype.hasOwnProperty.call(ENV_CONFIGS, data.environment)) return false;
+            return ['background', 'fox', 'full'].includes(data.mode);
+        }
+
+        function setEmbeddedSceneState(data) {
+            activeActivity = data.activity;
+            activeRpe = data.rpe;
+            activeTime = data.time;
+            activeWeather = data.weather;
+            activeEnv = data.environment;
+            document.body.dataset.renderMode = data.mode;
+        }
+
+        function namespaceSceneIds(markup, suffix) {
+            const idPattern = /\bid="([^"]+)"/g;
+            const idMap = new Map(Array.from(markup.matchAll(idPattern), ([, id]) => [id, `${id}-${suffix}`]));
+            return markup
+                .replace(idPattern, (_match, id) => `id="${idMap.get(id)}"`)
+                .replace(/url\(#([^)]+)\)/g, (_match, id) => `url(#${idMap.get(id) || id})`)
+                .replace(/\bhref="#([^"]+)"/g, (_match, id) => `href="#${idMap.get(id) || id}"`);
+        }
+
+        function captureJourneyLayers() {
+            return Object.fromEntries(['scene-bg-stage', 'scene-weather-stage', 'scene-fg-stage']
+                .map((id) => [id, document.getElementById(id).innerHTML]));
+        }
+
+        function applyJourneySceneUpdate(data) {
+            if (!isValidEmbeddedScene(data.start) || !isValidEmbeddedScene(data.end)) return;
+            const signature = JSON.stringify([data.start, data.end].map(({ activity, environment, time, weather }) => (
+                [activity, environment, time, weather]
+            )));
+            setEmbeddedSceneState(data.start);
+            if (signature === lastJourneySignature) {
+                document.body.dataset.renderMode = 'journey';
+                renderFoxCharacter(mapRpeMeta(activeRpe), ['dawn', 'midnight', 'sunset'].includes(resolveAutoTimeKey()));
+                scheduleBikeLegAnimation();
+                return;
+            }
+
+            lastBgSignature = '';
+            render();
+            const startLayers = captureJourneyLayers();
+
+            setEmbeddedSceneState(data.end);
+            lastBgSignature = '';
+            render();
+            const endLayers = captureJourneyLayers();
+
+            setEmbeddedSceneState(data.start);
+            lastBgSignature = '';
+            render();
+            for (const id of Object.keys(startLayers)) {
+                const stage = document.getElementById(id);
+                stage.innerHTML = `
+                    <div class="cardio-scene-journey-layer">${startLayers[id]}</div>
+                    <div class="cardio-scene-journey-layer cardio-scene-journey-end">${namespaceSceneIds(endLayers[id], `end-${id}`)}</div>
+                `;
+            }
+            document.body.dataset.renderMode = 'journey';
+            lastJourneySignature = signature;
+            scheduleBikeLegAnimation();
+        }
+
+        function applyEmbeddedSceneUpdate(data) {
+            if (data?.mode === 'journey') {
+                applyJourneySceneUpdate(data);
+                return;
+            }
+            if (!isValidEmbeddedScene(data)) return;
+
+            lastJourneySignature = '';
+            lastBgSignature = '';
+            setEmbeddedSceneState(data);
+            render();
+            scheduleBikeLegAnimation();
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.source !== window.parent || event.data?.type !== 'foxlab-cardio-scene:update') return;
+            applyEmbeddedSceneUpdate(event.data.scene);
+        });
+
+        function renderFoxCharacter(meta, isDarkSky) {
+            document.getElementById('scene-stage').innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="bike-headlight-beam" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.65"/>
+                            <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    ${buildFoxCharacter(activeActivity, activeRpe, meta, isDarkSky)}
+                </svg>
+            `;
+        }
+
+        function render() {
+            const meta = mapRpeMeta(activeRpe);
+            const timeKey = resolveAutoTimeKey();
+            const tCfg = TIME_CONFIGS[timeKey] || TIME_CONFIGS.noon;
+            const wCfg = WEATHER_CONFIGS[activeWeather] || WEATHER_CONFIGS.unknown;
+            const eCfg = ENV_CONFIGS[activeEnv] || ENV_CONFIGS.unknown;
+            const isDarkSky = timeKey === 'dawn' || timeKey === 'midnight' || timeKey === 'sunset';
+
+            // Botones de actividad
+            document.querySelectorAll('[data-act]').forEach(btn => {
+                const active = btn.dataset.act === activeActivity;
+                btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${active ? 'bg-[#2E594D] text-white' : 'text-[#8CA099] hover:text-white'}`;
+            });
+
+            // Readout y badges
+            document.getElementById('rpe-slider').value = activeRpe;
+            document.getElementById('rpe-readout').textContent = `${activeRpe} / 10 — ${meta.label}`;
+            document.getElementById('badge-env').textContent = `${eCfg.icon} ${eCfg.label} · ${wCfg.label}`;
+            const rpeBadge = document.getElementById('badge-rpe');
+            rpeBadge.textContent = `RPE ${activeRpe} · ${meta.label}`;
+            rpeBadge.style.backgroundColor = meta.bg;
+            rpeBadge.style.color = meta.color;
+
+            // Superficie del suelo según el entorno (tierra en rural/parque, vereda en ciudad, zona segura en ruta)
+            const roadSpeed = activeActivity === 'cycling'
+                ? (meta.speed * 0.42).toFixed(2)
+                : activeActivity === 'running'
+                    ? (meta.speed * 0.72).toFixed(2)
+                    : (meta.speed * 1.15).toFixed(2);
+            const envSpeed = (activeEnv === 'city' || activeEnv === 'rural' || activeEnv === 'park')
+                ? (meta.speed * 26).toFixed(2)
+                : (meta.speed * 9.5).toFixed(2);
+            const hillSpeed = (meta.speed * 20).toFixed(2);
+
+            let groundSVG = '';
+            if (activeEnv === 'unknown') {
+                groundSVG = `
+                    <rect x="0" y="162" width="480" height="8" fill="#536C60"/>
+                    <rect x="0" y="170" width="480" height="50" fill="#59615E"/>
+                    <line x1="0" y1="170" x2="480" y2="170" stroke="#424B48" stroke-width="2"/>
+                    <line x1="0" y1="197" x2="480" y2="197" stroke="#D8D8C8" stroke-width="1.5" stroke-dasharray="14 26" opacity="0.55" class="anim-road" style="animation-duration:${roadSpeed}s"/>
+                `;
+            } else if (activeEnv === 'rural' || activeEnv === 'park') {
+                // Camino de tierra / ripio con textura que se mueve hacia atrás
+                const dirtBg = activeEnv === 'rural' ? '#8C6D46' : '#967954';
+                const dirtEdge = activeEnv === 'rural' ? '#6D5435' : '#6A5B3E';
+                const grassTop = activeEnv === 'rural' ? '#4F6338' : '#3E6347';
+                groundSVG = `
+                    <rect x="0" y="162" width="480" height="8" fill="${grassTop}"/>
+                    <rect x="0" y="170" width="480" height="50" fill="${dirtBg}"/>
+                    <line x1="0" y1="170" x2="480" y2="170" stroke="${dirtEdge}" stroke-width="2"/>
+                    <g class="anim-parallax-env" style="animation-duration:${envSpeed}s" fill="#C9B28B" opacity="0.55">
+                        <ellipse cx="40" cy="186" rx="14" ry="2.2"/><ellipse cx="130" cy="198" rx="9" ry="1.8"/>
+                        <ellipse cx="220" cy="182" rx="16" ry="2.2"/><ellipse cx="320" cy="202" rx="12" ry="2"/>
+                        <ellipse cx="410" cy="188" rx="15" ry="2.2"/>
+                        <ellipse cx="520" cy="186" rx="14" ry="2.2"/><ellipse cx="610" cy="198" rx="9" ry="1.8"/>
+                        <ellipse cx="700" cy="182" rx="16" ry="2.2"/><ellipse cx="800" cy="202" rx="12" ry="2"/>
+                        <ellipse cx="890" cy="188" rx="15" ry="2.2"/>
+                    </g>
+                `;
+            } else if (activeEnv === 'city') {
+                if (activeActivity === 'cycling') {
+                    // Bicicleta en Ciudad: calle asfaltada de fondo (donde van los autos) + cordón + BICISENDA verde en primer plano
+                    groundSVG = `
+                        <rect x="0" y="160" width="480" height="18" fill="#1E293B"/>
+                        <line x1="0" y1="169" x2="480" y2="169" stroke="#F8FAFC" stroke-width="1.6" stroke-dasharray="16 24" opacity="0.45" class="anim-road" style="animation-duration:${roadSpeed}s"/>
+                        <rect x="0" y="178" width="480" height="3" fill="#CBD5E1"/>
+                        <rect x="0" y="181" width="480" height="39" fill="#2E6F4E"/>
+                        <line x1="0" y1="199" x2="480" y2="199" stroke="#FFFFFF" stroke-width="1.8" stroke-dasharray="14 26" opacity="0.65" class="anim-road" style="animation-duration:${roadSpeed}s"/>
+                    `;
+                } else {
+                    // Trote / Caminata en Ciudad: calle asfaltada de fondo (donde van los autos) + cordón + VEREDA en primer plano
+                    groundSVG = `
+                        <rect x="0" y="160" width="480" height="18" fill="#334155"/>
+                        <line x1="0" y1="169" x2="480" y2="169" stroke="#F8FAFC" stroke-width="1.6" stroke-dasharray="16 24" opacity="0.45" class="anim-road" style="animation-duration:${roadSpeed}s"/>
+                        <rect x="0" y="178" width="480" height="3" fill="#64748B"/>
+                        <rect x="0" y="181" width="480" height="39" fill="#CBD5E1"/>
+                        <line x1="0" y1="198" x2="480" y2="198" stroke="#94A3B8" stroke-width="1" opacity="0.65"/>
+                        <line x1="0" y1="208" x2="480" y2="208" stroke="#64748B" stroke-width="1.5" stroke-dasharray="2 38" class="anim-road" style="animation-duration:${roadSpeed}s" opacity="0.55"/>
+                    `;
+                }
+            } else if (activeEnv === 'route') {
+                if (activeActivity === 'cycling') {
+                    // Bicicleta en Ruta: autopista de fondo + FRANJA DE PASTO + pequeño guardrail + BANQUINA / COLECTORA asfaltada
+                    groundSVG = `
+                        <rect x="0" y="156" width="480" height="17" fill="#1E293B"/>
+                        <line x1="0" y1="164.5" x2="480" y2="164.5" stroke="#F8FAFC" stroke-width="1.6" stroke-dasharray="16 24" opacity="0.45" class="anim-road" style="animation-duration:${roadSpeed}s"/>
+                        <rect x="0" y="173" width="480" height="7" fill="#4B6B46"/>
+                        <line x1="0" y1="176" x2="480" y2="176" stroke="#CBD5E1" stroke-width="2" opacity="0.88"/>
+                        <line x1="0" y1="177.5" x2="480" y2="177.5" stroke="#475569" stroke-width="2.5" stroke-dasharray="2 38" class="anim-road" style="animation-duration:${roadSpeed}s"/>
+                        <rect x="0" y="180" width="480" height="2" fill="#F8FAFC" opacity="0.9"/>
+                        <rect x="0" y="182" width="480" height="38" fill="#334155"/>
+                    `;
+                } else {
+                    // Trote / Caminata en Ruta: autopista de fondo + FRANJA DE PASTO + pequeño guardrail + zona segura de tierra/pasto
+                    groundSVG = `
+                        <rect x="0" y="156" width="480" height="17" fill="#1E293B"/>
+                        <line x1="0" y1="164.5" x2="480" y2="164.5" stroke="#F8FAFC" stroke-width="1.6" stroke-dasharray="16 24" opacity="0.45" class="anim-road" style="animation-duration:${roadSpeed}s"/>
+                        <rect x="0" y="173" width="480" height="7" fill="#4B6B46"/>
+                        <line x1="0" y1="176" x2="480" y2="176" stroke="#CBD5E1" stroke-width="2" opacity="0.88"/>
+                        <line x1="0" y1="177.5" x2="480" y2="177.5" stroke="#475569" stroke-width="2.5" stroke-dasharray="2 38" class="anim-road" style="animation-duration:${roadSpeed}s"/>
+                        <rect x="0" y="180" width="480" height="40" fill="#8C6D46"/>
+                    `;
+                }
+            } else if (activeEnv === 'ribera') {
+                // Ribera del río: franja de pasto húmedo + sendero de tierra natural
+                groundSVG = `
+                    <rect x="0" y="162" width="480" height="8" fill="#4B7048"/>
+                    <rect x="0" y="170" width="480" height="50" fill="#8D7350"/>
+                    <line x1="0" y1="170" x2="480" y2="170" stroke="#68553B" stroke-width="2"/>
+                    <g class="anim-parallax-env" style="animation-duration:${envSpeed}s" fill="#C9B28B" opacity="0.48">
+                        <ellipse cx="48" cy="186" rx="14" ry="2.2"/><ellipse cx="144" cy="198" rx="10" ry="1.8"/>
+                        <ellipse cx="240" cy="182" rx="16" ry="2.2"/><ellipse cx="348" cy="200" rx="12" ry="2"/>
+                        <ellipse cx="426" cy="188" rx="14" ry="2.2"/>
+                        <ellipse cx="528" cy="186" rx="14" ry="2.2"/><ellipse cx="624" cy="198" rx="10" ry="1.8"/>
+                        <ellipse cx="720" cy="182" rx="16" ry="2.2"/><ellipse cx="828" cy="200" rx="12" ry="2"/>
+                        <ellipse cx="906" cy="188" rx="14" ry="2.2"/>
+                    </g>
+                `;
+            } else if (activeEnv === 'coast') {
+                // Sendero costero / rambla de arena junto al agua
+                groundSVG = `
+                    <rect x="0" y="164" width="480" height="6" fill="#E2E8F0"/>
+                    <rect x="0" y="170" width="480" height="50" fill="#D6C4A1"/>
+                    <line x1="0" y1="186" x2="480" y2="186" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="10 30" opacity="0.45" class="anim-road" style="animation-duration:${roadSpeed}s"/>
+                `;
+            }
+
+            const bgSignature = `${activeEnv}|${timeKey}|${activeActivity}`;
+            const bgStage = document.getElementById('scene-bg-stage');
+            if (bgStage && bgSignature !== lastBgSignature) {
+                lastBgSignature = bgSignature;
+                bgStage.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="cardio-sky" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="${tCfg.skyTop}"/>
+                                <stop offset="100%" stop-color="${tCfg.skyBot}"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="480" height="220" fill="url(#cardio-sky)"/>
+                        ${isDarkSky ? `<g fill="#F8F1DC" opacity="0.85"><circle cx="62" cy="30" r="1.4"/><circle cx="152" cy="22" r="1.2"/><circle cx="290" cy="34" r="1.6"/><circle cx="410" cy="28" r="1.3"/></g>` : ''}
+                        <g class="anim-parallax-hill" style="animation-duration:${hillSpeed}s">
+                            ${activeEnv === 'city'
+                                ? `<path d="M 0 170 L 0 124 L 38 124 L 38 104 L 78 104 L 78 134 L 116 134 L 116 92 L 154 92 L 154 118 L 196 118 L 196 98 L 240 98 L 240 128 L 284 128 L 284 88 L 328 88 L 328 116 L 372 116 L 372 102 L 420 102 L 420 130 L 480 130 L 480 124 L 518 124 L 518 104 L 558 104 L 558 134 L 596 134 L 596 92 L 634 92 L 634 118 L 676 118 L 676 98 L 720 98 L 720 128 L 764 128 L 764 88 L 808 88 L 808 116 L 852 116 L 852 102 L 900 102 L 900 130 L 960 130 L 960 170 Z" fill="${tCfg.hill}" opacity="0.58"/>`
+                                : `<path d="M 0 132 Q 120 112 240 130 Q 360 148 480 132 Q 600 112 720 130 Q 840 148 960 132 L 960 170 L 0 170 Z" fill="${tCfg.hill}"/>`
+                            }
+                        </g>
+                        <g class="${(activeEnv === 'city' || activeEnv === 'rural' || activeEnv === 'park') ? 'anim-parallax-city' : 'anim-parallax-env'}" style="animation-duration:${envSpeed}s">
+                            ${buildEnvironmentSVG(activeEnv, isDarkSky)}
+                        </g>
+                        ${groundSVG}
+                        ${activeEnv === 'park' ? `
+                        <g class="anim-parallax-city" style="animation-duration:${envSpeed}s">
+                            <g transform="translate(480, 0)">
+                                <!-- Río alineado con la franja del sendero (y=170..220) y leve sesgo de parallax -->
+                                <path d="M 156 170 L 324 170 L 352 220 L 128 220 Z" fill="#2A6F8E" opacity="0.94"/>
+                                <line x1="156" y1="170" x2="128" y2="220" stroke="#5C4B32" stroke-width="4" opacity="0.85"/>
+                                <line x1="324" y1="170" x2="352" y2="220" stroke="#5C4B32" stroke-width="4" opacity="0.85"/>
+                                <!-- Sombra del tablero sobre el agua -->
+                                <path d="M 134 202 L 346 202 L 350 210 L 130 210 Z" fill="#123A4D" opacity="0.48"/>
+                                <g stroke="#BAE6FD" stroke-width="1.6" stroke-linecap="round" opacity="0.52">
+                                    <path d="M 164 176 Q 198 174 232 176"/>
+                                    <path d="M 244 214 Q 280 212 316 214"/>
+                                </g>
+                                <!-- Tablero del puente con el mismo ángulo de bordes que el sendero -->
+                                <polygon points="148,172 332,172 348,202 132,202" fill="#8C6239"/>
+                                <g stroke="#5C4033" stroke-width="1.5" opacity="0.65">
+                                    <line x1="162" y1="172" x2="148" y2="202"/><line x1="177" y1="172" x2="165" y2="202"/>
+                                    <line x1="192" y1="172" x2="182" y2="202"/><line x1="207" y1="172" x2="199" y2="202"/>
+                                    <line x1="222" y1="172" x2="216" y2="202"/><line x1="237" y1="172" x2="233" y2="202"/>
+                                    <line x1="252" y1="172" x2="250" y2="202"/><line x1="267" y1="172" x2="267" y2="202"/>
+                                    <line x1="282" y1="172" x2="284" y2="202"/><line x1="297" y1="172" x2="301" y2="202"/>
+                                    <line x1="312" y1="172" x2="318" y2="202"/><line x1="324" y1="172" x2="333" y2="202"/>
+                                </g>
+                                <!-- Bordes y estribos en el mismo ángulo -->
+                                <line x1="148" y1="171" x2="332" y2="171" stroke="#A07144" stroke-width="3"/>
+                                <line x1="132" y1="201" x2="348" y2="201" stroke="#5C4033" stroke-width="3.5"/>
+                                <line x1="148" y1="170" x2="131" y2="204" stroke="#5C4033" stroke-width="6" stroke-linecap="round"/>
+                                <line x1="332" y1="170" x2="349" y2="204" stroke="#5C4033" stroke-width="6" stroke-linecap="round"/>
+                            </g>
+                            <g transform="translate(1920, 0)">
+                                <path d="M 156 170 L 324 170 L 352 220 L 128 220 Z" fill="#2A6F8E" opacity="0.94"/>
+                                <line x1="156" y1="170" x2="128" y2="220" stroke="#5C4B32" stroke-width="4" opacity="0.85"/>
+                                <line x1="324" y1="170" x2="352" y2="220" stroke="#5C4B32" stroke-width="4" opacity="0.85"/>
+                                <path d="M 134 202 L 346 202 L 350 210 L 130 210 Z" fill="#123A4D" opacity="0.48"/>
+                                <polygon points="148,172 332,172 348,202 132,202" fill="#8C6239"/>
+                                <g stroke="#5C4033" stroke-width="1.5" opacity="0.65">
+                                    <line x1="162" y1="172" x2="148" y2="202"/><line x1="177" y1="172" x2="165" y2="202"/>
+                                    <line x1="192" y1="172" x2="182" y2="202"/><line x1="207" y1="172" x2="199" y2="202"/>
+                                    <line x1="222" y1="172" x2="216" y2="202"/><line x1="237" y1="172" x2="233" y2="202"/>
+                                    <line x1="252" y1="172" x2="250" y2="202"/><line x1="267" y1="172" x2="267" y2="202"/>
+                                    <line x1="282" y1="172" x2="284" y2="202"/><line x1="297" y1="172" x2="301" y2="202"/>
+                                    <line x1="312" y1="172" x2="318" y2="202"/><line x1="324" y1="172" x2="333" y2="202"/>
+                                </g>
+                                <line x1="148" y1="171" x2="332" y2="171" stroke="#A07144" stroke-width="3"/>
+                                <line x1="132" y1="201" x2="348" y2="201" stroke="#5C4033" stroke-width="3.5"/>
+                                <line x1="148" y1="170" x2="131" y2="204" stroke="#5C4033" stroke-width="6" stroke-linecap="round"/>
+                                <line x1="332" y1="170" x2="349" y2="204" stroke="#5C4033" stroke-width="6" stroke-linecap="round"/>
+                            </g>
+                        </g>` : ''}
+                        ${buildTrafficSVG(activeEnv, isDarkSky)}
+                    </svg>
+                `;
+            }
+
+            renderFoxCharacter(meta, isDarkSky);
+
+            document.getElementById('scene-weather-stage').innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                    ${buildWeatherOverlay(activeWeather)}
+                </svg>
+            `;
+
+            const fgStage = document.getElementById('scene-fg-stage');
+            if (fgStage) {
+                fgStage.innerHTML = activeEnv === 'park' ? `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                        <g class="anim-parallax-city" style="animation-duration:${envSpeed}s">
+                            <g transform="translate(480, 0)">
+                                <!-- Baranda frontal baja que pasa por delante de la bici sin tapar al zorro -->
+                                <path d="M 132 202 L 348 202" stroke="#6D4C2F" stroke-width="3.2" stroke-linecap="round" opacity="0.92"/>
+                                <path d="M 136 208 L 344 208" stroke="#8C6239" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+                                <g stroke="#5C4033" stroke-width="2.6">
+                                    <line x1="136" y1="201" x2="132" y2="215"/>
+                                    <line x1="180" y1="201" x2="177" y2="215"/>
+                                    <line x1="224" y1="201" x2="222" y2="215"/>
+                                    <line x1="268" y1="201" x2="268" y2="215"/>
+                                    <line x1="312" y1="201" x2="314" y2="215"/>
+                                    <line x1="344" y1="201" x2="348" y2="215"/>
+                                </g>
+                            </g>
+                            <g transform="translate(1920, 0)">
+                                <path d="M 132 202 L 348 202" stroke="#6D4C2F" stroke-width="3.2" stroke-linecap="round" opacity="0.92"/>
+                                <path d="M 136 208 L 344 208" stroke="#8C6239" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+                                <g stroke="#5C4033" stroke-width="2.6">
+                                    <line x1="136" y1="201" x2="132" y2="215"/>
+                                    <line x1="180" y1="201" x2="177" y2="215"/>
+                                    <line x1="224" y1="201" x2="222" y2="215"/>
+                                    <line x1="268" y1="201" x2="268" y2="215"/>
+                                    <line x1="312" y1="201" x2="314" y2="215"/>
+                                    <line x1="344" y1="201" x2="348" y2="215"/>
+                                </g>
+                            </g>
+                        </g>
+                    </svg>
+                ` : '';
+            }
+
+            // Botones de Hora
+            document.getElementById('time-buttons').innerHTML = Object.values(TIME_CONFIGS).map(item => `
+                <button onclick="setTime('${item.id}')"
+                    class="px-2 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${item.id === activeTime ? 'bg-[#C6A463] text-[#132A24]' : 'text-[#9CB0A9] hover:text-white hover:bg-[#1A332D]'}">
+                    ${item.icon} ${item.label}
+                </button>
+            `).join('');
+
+            // Botones de Clima
+            document.getElementById('weather-buttons').innerHTML = Object.values(WEATHER_CONFIGS).map(item => `
+                <button onclick="setWeather('${item.id}')"
+                    class="px-2 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${item.id === activeWeather ? 'bg-[#C6A463] text-[#132A24]' : 'text-[#9CB0A9] hover:text-white hover:bg-[#1A332D]'}">
+                    ${item.icon} ${item.label}
+                </button>
+            `).join('');
+
+            // Botones de Entorno
+            document.getElementById('env-buttons').innerHTML = Object.values(ENV_CONFIGS).map(item => `
+                <button onclick="setEnv('${item.id}')"
+                    class="px-2 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${item.id === activeEnv ? 'bg-[#C6A463] text-[#132A24]' : 'text-[#9CB0A9] hover:text-white hover:bg-[#1A332D]'}">
+                    ${item.icon} ${item.label}
+                </button>
+            `).join('');
+        }
+
+        render();
+        scheduleBikeLegAnimation();
+    </script>
+</body>
+</html>

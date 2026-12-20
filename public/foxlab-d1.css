@@ -1,0 +1,230 @@
+@keyframes foxBreathe {
+            0%, 100% { transform: translateY(0px) scaleY(1); }
+            50% { transform: translateY(1.6px) scaleY(0.986); }
+        }
+        @keyframes foxHeadBob {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(1.2px) rotate(0.8deg); }
+        }
+        @keyframes foxWaveArm {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-20deg); }
+            50% { transform: rotate(8deg); }
+            75% { transform: rotate(-16deg); }
+        }
+        @keyframes foxStretchTilt {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-7deg); }
+        }
+        @keyframes foxStretchArm {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-12deg); }
+        }
+
+        /* Carrera lateral (vista de perfil mirando a la derecha) */
+        @keyframes sideRunBody {
+            0%, 100% { transform: translateY(0px) rotate(8deg); }
+            50% { transform: translateY(-4.5px) rotate(11deg); }
+        }
+        @keyframes sideLegStrideA {
+            0% { transform: rotate(-36deg) translateY(-3px); }
+            25% { transform: rotate(0deg) translateY(0px); }
+            50% { transform: rotate(36deg) translateY(0px); }
+            75% { transform: rotate(0deg) translateY(-6px); }
+            100% { transform: rotate(-36deg) translateY(-3px); }
+        }
+        @keyframes sideLegStrideB {
+            0% { transform: rotate(36deg) translateY(0px); }
+            25% { transform: rotate(0deg) translateY(-6px); }
+            50% { transform: rotate(-36deg) translateY(-3px); }
+            75% { transform: rotate(0deg) translateY(0px); }
+            100% { transform: rotate(36deg) translateY(0px); }
+        }
+        @keyframes sideArmSwingA {
+            0%, 100% { transform: rotate(32deg); }
+            50% { transform: rotate(-32deg); }
+        }
+        @keyframes sideArmSwingB {
+            0%, 100% { transform: rotate(-32deg); }
+            50% { transform: rotate(32deg); }
+        }
+
+        /* Caminata lateral chill (vista de perfil erguida, paso tranquilo) */
+        @keyframes sideWalkBody {
+            0%, 100% { transform: translateY(0px) rotate(2deg); }
+            50% { transform: translateY(-1.8px) rotate(3.5deg); }
+        }
+        @keyframes walkLegFront {
+            0% { transform: rotate(-18deg) translateY(-1.5px); }
+            25% { transform: rotate(0deg) translateY(0px); }
+            50% { transform: rotate(18deg) translateY(0px); }
+            75% { transform: rotate(0deg) translateY(-3px); }
+            100% { transform: rotate(-18deg) translateY(-1.5px); }
+        }
+        @keyframes walkLegBack {
+            0% { transform: rotate(18deg) translateY(0px); }
+            25% { transform: rotate(0deg) translateY(-3px); }
+            50% { transform: rotate(-18deg) translateY(-1.5px); }
+            75% { transform: rotate(0deg) translateY(0px); }
+            100% { transform: rotate(18deg) translateY(0px); }
+        }
+        @keyframes walkArmFront {
+            0%, 100% { transform: rotate(14deg); }
+            50% { transform: rotate(-14deg); }
+        }
+        @keyframes walkArmBack {
+            0%, 100% { transform: rotate(-14deg); }
+            50% { transform: rotate(14deg); }
+        }
+
+        /* Ciclismo (ruedas giratorias y pedaleo) */
+        @keyframes wheelSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes bikeBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-1.5px); }
+        }
+        @keyframes pedalLegA {
+            0% { transform: rotate(-12deg) translate(2px, -3px); }
+            50% { transform: rotate(22deg) translate(-2px, 3px); }
+            100% { transform: rotate(-12deg) translate(2px, -3px); }
+        }
+        @keyframes pedalLegB {
+            0% { transform: rotate(22deg) translate(-2px, 3px); }
+            50% { transform: rotate(-12deg) translate(2px, -3px); }
+            100% { transform: rotate(22deg) translate(-2px, 3px); }
+        }
+
+        @keyframes shadowPulse {
+            0%, 100% { transform: scaleX(1); opacity: 0.16; }
+            50% { transform: scaleX(0.84); opacity: 0.11; }
+        }
+        @keyframes foxTailWag {
+            0%, 100% { transform: rotate(-1.5deg); }
+            50% { transform: rotate(5.5deg); }
+        }
+        @keyframes foxTailWind {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(8deg); }
+        }
+        @keyframes earTwitch {
+            0%, 90%, 100% { transform: rotate(0deg); }
+            95% { transform: rotate(-3.5deg); }
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0px); opacity: 0.9; }
+            100% { transform: translateY(-14px); opacity: 0; }
+        }
+        @keyframes rainFall {
+            0% { transform: translate(0px, -10px); opacity: 0; }
+            20% { opacity: 0.85; }
+            100% { transform: translate(-14px, 42px); opacity: 0; }
+        }
+        @keyframes windGust {
+            0% { transform: translateX(28px); opacity: 0; }
+            30% { opacity: 0.75; }
+            100% { transform: translateX(-48px); opacity: 0; }
+        }
+        @keyframes heatShimmer {
+            0%, 100% { transform: translateY(0px) scaleX(1); opacity: 0.45; }
+            50% { transform: translateY(-4px) scaleX(1.06); opacity: 0.85; }
+        }
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.35; transform: scale(0.92); }
+            50% { opacity: 1; transform: scale(1.08); }
+        }
+        @keyframes lampGlow {
+            0%, 100% { opacity: 0.28; }
+            50% { opacity: 0.42; }
+        }
+        @keyframes parallaxScroll {
+            0% { transform: translateX(0px); }
+            100% { transform: translateX(-320px); }
+        }
+        @keyframes trophyShine {
+            0%, 100% { opacity: 0.3; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+
+        .anim-body { transform-origin: 100px 150px; animation: foxBreathe 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .anim-head { transform-origin: 100px 110px; animation: foxHeadBob 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) -0.4s infinite; }
+        .anim-tail { transform-origin: 120px 146px; animation: foxTailWag 3s cubic-bezier(0.45, 0.05, 0.55, 0.95) -0.6s infinite; }
+        .anim-ear-l { transform-origin: 78px 76px; animation: earTwitch 5.2s ease-in-out infinite; }
+        .anim-shadow { transform-origin: 100px 180px; animation: shadowPulse 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+
+        /* Estados específicos */
+        .state-welcome .anim-wave-arm { transform-origin: 116px 118px; animation: foxWaveArm 1.45s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .state-warmup .anim-body { transform-origin: 100px 154px; animation: foxStretchTilt 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .state-warmup .anim-stretch-arm { transform-origin: 116px 116px; animation: foxStretchArm 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+
+        /* Carrera lateral */
+        .state-running .anim-side-body { transform-origin: 100px 148px; animation: sideRunBody 0.56s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .state-running .anim-side-leg-a { transform-origin: 98px 150px; animation: sideLegStrideA 0.56s linear infinite; }
+        .state-running .anim-side-leg-b { transform-origin: 98px 150px; animation: sideLegStrideB 0.56s linear infinite; }
+        .state-running .anim-side-arm-a { transform-origin: 100px 118px; animation: sideArmSwingA 0.56s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .state-running .anim-side-arm-b { transform-origin: 100px 118px; animation: sideArmSwingB 0.56s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .state-running .anim-shadow { animation: shadowPulse 0.56s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+
+        /* Caminata lateral chill */
+        .state-walking .anim-side-body { transform-origin: 100px 148px; animation: sideWalkBody 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .state-walking .anim-side-leg-a { transform-origin: 98px 150px; animation: walkLegFront 1.35s linear infinite; }
+        .state-walking .anim-side-leg-b { transform-origin: 98px 150px; animation: walkLegBack 1.35s linear infinite; }
+        .state-walking .anim-side-arm-a { transform-origin: 100px 118px; animation: walkArmFront 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .state-walking .anim-side-arm-b { transform-origin: 100px 118px; animation: walkArmBack 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .state-walking .anim-shadow { animation: shadowPulse 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+
+        /* Ciclismo */
+        .state-cycling .anim-bike-group { animation: bikeBounce 0.6s ease-in-out infinite; }
+        .state-cycling .anim-wheel-rear { transform-origin: 64px 160px; animation: wheelSpin 0.8s linear infinite; }
+        .state-cycling .anim-wheel-front { transform-origin: 138px 160px; animation: wheelSpin 0.8s linear infinite; }
+        .state-cycling .anim-pedal-leg-a { transform-origin: 96px 138px; animation: pedalLegA 0.7s ease-in-out infinite; }
+        .state-cycling .anim-pedal-leg-b { transform-origin: 96px 138px; animation: pedalLegB 0.7s ease-in-out infinite; }
+
+        /* Indoor bounce */
+        .state-indoor .anim-body { animation: sideRunBody 0.7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+
+        @keyframes squatBody {
+            0%, 100% { transform: translateY(0px) scaleY(1); }
+            50% { transform: translateY(14px) scaleY(0.92); }
+        }
+        @keyframes squatArms {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-42deg); }
+        }
+        @keyframes squatLegs {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.68) translateY(8px); }
+        }
+        @keyframes restSip {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-18deg) translateY(-3px); }
+        }
+
+        .state-workout_active .anim-body { transform-origin: 100px 155px; animation: squatBody 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .state-workout_active .anim-arm-l { transform-origin: 83px 116px; animation: squatArms 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .state-workout_active .anim-arm-r { transform-origin: 117px 116px; animation: squatArms 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .state-workout_active .anim-leg-l,
+        .state-workout_active .anim-leg-r { transform-origin: 100px 175px; animation: squatLegs 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+        .state-workout_rest .anim-rest-arm { transform-origin: 117px 118px; animation: restSip 2.6s ease-in-out infinite; }
+
+        .state-streak .anim-body,
+        .state-trophies .anim-body { animation: foxBreathe 1.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+
+        .wind-active .anim-tail { animation: foxTailWind 0.7s ease-in-out infinite; }
+
+        .fx-float-1 { animation: floatUp 2.2s ease-out infinite; }
+        .fx-float-2 { animation: floatUp 2.2s ease-out 0.9s infinite; }
+        .fx-rain-1 { animation: rainFall 0.9s linear infinite; }
+        .fx-rain-2 { animation: rainFall 0.9s linear 0.3s infinite; }
+        .fx-rain-3 { animation: rainFall 0.9s linear 0.6s infinite; }
+        .fx-wind-1 { animation: windGust 1.5s ease-in-out infinite; }
+        .fx-wind-2 { animation: windGust 1.5s ease-in-out 0.7s infinite; }
+        .fx-heat { animation: heatShimmer 2s ease-in-out infinite; }
+        .fx-star { transform-box: fill-box; transform-origin: center; animation: starTwinkle 2.4s ease-in-out infinite; }
+        .fx-lamp { animation: lampGlow 3.6s ease-in-out infinite; }
+        .fx-trophy-star { transform-box: fill-box; transform-origin: center; animation: trophyShine 1.9s ease-in-out infinite; }
+
+        .parallax-fast { animation: parallaxScroll 4.8s linear infinite; }
+        .parallax-slow { animation: parallaxScroll 11.5s linear infinite; }
