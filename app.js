@@ -99,6 +99,8 @@ import {
   updateMaximumSpeedKmh,
 } from './physical-calculations.js';
 import { getRoutineScheduleState } from './routine-plan.js';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 
 injectFoxStyles();
 
@@ -6525,3 +6527,40 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 renderDistanceActivityOptions();
 configureCloudSync();
 renderAll();
+
+/*
+ * Botón atrás de Android.
+ * Con un listener registrado, Capacitor desactiva su comportamiento por defecto, por eso acá se decide todo:
+ * cierra primero el modal que esté arriba de todo y, si no hay ninguno, sale de la app como antes.
+ */
+function handleAndroidBack() {
+  const isOpen = (selector) => {
+    const element = document.querySelector(selector);
+    return Boolean(element) && !element.hidden;
+  };
+
+  if (isOpen('#appConfirmOverlay')) {
+    finishAppConfirmation(false);
+    return;
+  }
+  if (isOpen('#cardioDetailOverlay')) {
+    closeCardioActivityDetail();
+    return;
+  }
+  if (isOpen('#profileOnboarding')) return;
+  if (isOpen('#foxImmersiveActivity')) {
+    const overlay = document.querySelector('#foxImmersiveActivity');
+    const rpeClose = overlay.querySelector('[data-rpe-close]');
+    if (rpeClose) {
+      rpeClose.click();
+    } else {
+      showToast('Pausá o finalizá la actividad para salir.');
+    }
+    return;
+  }
+  CapacitorApp.exitApp();
+}
+
+if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
+  CapacitorApp.addListener('backButton', handleAndroidBack);
+}
