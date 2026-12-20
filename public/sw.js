@@ -1,4 +1,4 @@
-const CACHE_NAME = 'entrenamiento-personal-shell-v82';
+const CACHE_NAME = 'entrenamiento-personal-shell-v83';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,6 +9,9 @@ const APP_SHELL = [
   './maplibre-gl-worker.mjs',
   './manifest.webmanifest',
   './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
   './silbato-inicio.mp3',
 ];
 

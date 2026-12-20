@@ -7,6 +7,7 @@
     <meta name="description" content="Una app personal para acompañar tus entrenamientos y hábitos saludables.">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="%BASE_URL%foxlab-d1.css">
     <title>Ritmo — entrenamiento personal</title>
@@ -15,7 +16,7 @@
     <section id="profileOnboarding" class="profile-onboarding" role="dialog" aria-modal="true" aria-labelledby="profileOnboardingTitle" aria-describedby="profileOnboardingFoxText" hidden>
       <div class="profile-onboarding-card">
         <header class="profile-onboarding-header">
-          <div class="profile-onboarding-brand"><span class="profile-onboarding-mark" aria-hidden="true">🦊</span><span id="profileOnboardingTitle">Ritmo · Bienvenida</span></div>
+          <div class="profile-onboarding-brand"><span class="profile-onboarding-mark" aria-hidden="true"><img src="icon.svg" alt="" width="32" height="32"></span><span id="profileOnboardingTitle">Ritmo · Bienvenida</span></div>
           <span id="profileOnboardingCounter" class="profile-onboarding-counter" aria-live="polite">Paso 1 de 4</span>
           <div class="profile-onboarding-progress" role="progressbar" aria-label="Progreso del perfil inicial" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><span id="profileOnboardingProgress"></span></div>
         </header>
@@ -118,7 +119,7 @@
     <div id="appShell" class="app-shell">
       <header class="topbar">
         <a class="brand" href="#inicio" aria-label="Ritmo, inicio">
-          <span class="brand-mark" aria-hidden="true">r.</span>
+          <span class="brand-mark" aria-hidden="true"><img src="icon.svg" alt="" width="35" height="35"></span>
           <span>ritmo<span class="brand-period">.</span></span>
         </a>
         <div class="topbar-right">
