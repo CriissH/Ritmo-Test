@@ -1,5 +1,10 @@
 {
   "appId": "cehlab.ritmo.app",
   "appName": " Ritmo",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
+    }
+  }
 }

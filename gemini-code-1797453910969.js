@@ -102,7 +102,7 @@ export const FOX_RPE_STYLES = `
 .foxlab-rpe-hud {
     position: relative;
     z-index: 10;
-    padding: 16px;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 16px calc(16px + env(safe-area-inset-left, 0px));
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -237,9 +237,9 @@ export const FOX_RPE_STYLES = `
 }
 .foxlab-rpe-slider-box {
     position: absolute;
-    right: 12px;
-    top: 12px;
-    bottom: 12px;
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     width: 76px;
     display: flex;
     align-items: center;
@@ -331,7 +331,7 @@ export const FOX_RPE_STYLES = `
 .foxlab-rpe-footer {
     position: relative;
     z-index: 10;
-    padding: 8px 16px 16px;
+    padding: 8px calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
     display: flex;
     align-items: center;
     justify-content: space-between;
