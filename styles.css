@@ -1232,3 +1232,59 @@ body.dialog-open { overflow: hidden; }
 /* Logo de la marca (icon.svg) en la barra superior y en la bienvenida */
 .brand-mark, .profile-onboarding-mark { background: none; border-radius: 0; overflow: visible; letter-spacing: normal; }
 .brand-mark img, .profile-onboarding-mark img { width: 100%; height: 100%; display: block; }
+
+/* Selector de ruta planificada (ver route-picker.js) */
+.route-picker-trigger { display: flex; width: 100%; min-height: 46px; align-items: center; gap: 10px; padding: 6px 11px; border: 1px solid #e5ebe4; border-radius: 9px; background: #fff; color: var(--ink); text-align: left; cursor: pointer; transition: border-color .16s ease, box-shadow .16s ease; }
+.route-picker-trigger:hover { border-color: #b8c7c0; }
+.route-picker-trigger:focus-visible, .route-picker-trigger[aria-expanded="true"] { border-color: #87ae93; box-shadow: 0 0 0 3px rgba(91,147,108,.1); outline: 0; }
+.route-picker-trigger:disabled { cursor: not-allowed; opacity: .6; }
+.route-picker-icon { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border-radius: 9px; background: var(--mint); font-size: 15px; }
+.route-picker-text { display: grid; min-width: 0; flex: 1; gap: 1px; }
+.route-picker-text strong { overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.route-picker-text small { overflow: hidden; color: #84908a; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.route-picker-chevron { flex: none; color: #84908a; transition: transform .2s ease; }
+.route-picker-trigger[aria-expanded="true"] .route-picker-chevron { transform: rotate(180deg); }
+
+.route-picker-backdrop { position: fixed; z-index: 1900; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: var(--safe-top) var(--safe-right) 0 var(--safe-left); background: rgba(0,0,0,.6); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s ease, visibility 0s linear .22s; }
+.route-picker-backdrop.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.route-picker-panel { display: flex; width: 100%; max-width: 430px; max-height: calc(100dvh - var(--safe-top) - 16px); flex-direction: column; gap: 12px; padding: 10px 16px calc(24px + var(--safe-bottom)); border: 1px solid #2b4a42; border-bottom: 0; border-radius: 28px 28px 0 0; background: #11221e; color: #f6f5f0; box-shadow: 0 -12px 40px rgba(0,0,0,.45); transform: translateY(100%); transition: transform .28s cubic-bezier(.22,1,.36,1); }
+.route-picker-backdrop.is-open .route-picker-panel { transform: translateY(0); }
+.route-picker-grabber { width: 40px; height: 4px; flex: none; margin: 0 auto; border-radius: 999px; background: #315249; }
+.route-picker-header { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
+.route-picker-header h3 { margin: 0; color: #f6f5f0; font-size: 16px; font-weight: 800; }
+.route-picker-header p { margin: 2px 0 0; color: #8ca099; font-size: 11px; }
+.route-picker-close { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border: 0; border-radius: 50%; background: #1a332d; color: #9cb0a9; font-size: 14px; font-weight: 800; cursor: pointer; }
+.route-picker-close:hover { background: #23443c; color: #fff; }
+.route-picker-list { display: grid; min-height: 0; flex: 1; align-content: start; gap: 6px; padding-right: 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #2b4a42 #0b1613; scrollbar-width: thin; }
+.route-picker-list::-webkit-scrollbar { width: 6px; }
+.route-picker-list::-webkit-scrollbar-track { border-radius: 999px; background: #0b1613; }
+.route-picker-list::-webkit-scrollbar-thumb { border: 1px solid #132621; border-radius: 999px; background: #2b4a42; }
+.route-picker-list::-webkit-scrollbar-thumb:hover { background: #c6a463; }
+.route-picker-row { display: flex; width: 100%; min-height: 56px; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #1e352f; border-radius: 18px; background: rgba(11,22,19,.75); color: #dce6e2; text-align: left; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
+.route-picker-row:hover { border-color: #3d6358; }
+.route-picker-row:focus-visible { outline: 2px solid #c6a463; outline-offset: 2px; }
+.route-picker-row.is-selected { border-color: #c6a463; background: #173029; color: #fff; }
+.route-picker-row-icon { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 12px; background: #162c27; font-size: 16px; }
+.route-picker-row.is-selected .route-picker-row-icon { background: #2e594d; }
+.route-picker-row-text { display: grid; min-width: 0; flex: 1; gap: 2px; }
+.route-picker-row-text strong { overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.route-picker-row-text small { overflow: hidden; color: #7a9a90; font-size: 11px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.route-picker-row-meta { display: grid; flex: none; justify-items: end; gap: 2px; }
+.route-picker-badge { padding: 2px 8px; border-radius: 999px; background: #162c27; color: #8ca099; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.route-picker-row.is-selected .route-picker-badge { background: #c6a463; color: #132a24; }
+.route-picker-time { color: #7a9a90; font-size: 10px; font-weight: 600; white-space: nowrap; }
+.route-picker-check { display: grid; width: 20px; height: 20px; flex: none; place-items: center; border: 2px solid #335249; border-radius: 50%; font-size: 11px; font-weight: 900; line-height: 1; }
+.route-picker-row.is-selected .route-picker-check { border-color: #c6a463; background: #c6a463; color: #132a24; }
+.route-picker-empty { margin: 0; padding: 12px; border: 1px dashed #2b4a42; border-radius: 16px; background: rgba(11,22,19,.4); color: #8ca099; font-size: 11px; text-align: center; }
+
+@media (min-width: 640px) {
+  .route-picker-backdrop { align-items: center; padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left)); }
+  .route-picker-panel { max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom)); padding-bottom: 24px; border-bottom: 1px solid #2b4a42; border-radius: 28px; transform: translateY(24px) scale(.98); }
+  .route-picker-backdrop.is-open .route-picker-panel { transform: none; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .route-picker-trigger { border-color: #35483f; background: #111b17; }
+  .route-picker-trigger:hover { border-color: #4b6b62; }
+  .route-picker-icon { background: #1b2c25; }
+}

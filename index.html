@@ -352,11 +352,13 @@
                     <option value="cycling">Ciclismo</option>
                   </select>
                 </div>
-                <label class="field">Ruta planificada · opcional
-                  <select id="distancePlannedRoute">
+                <div class="field">
+                  <span id="distancePlannedRouteLabel">Ruta planificada · opcional</span>
+                  <select id="distancePlannedRoute" hidden aria-hidden="true" tabindex="-1">
                     <option value="">Salir sin ruta planificada</option>
                   </select>
-                </label>
+                  <div id="distanceRoutePicker"></div>
+                </div>
               </div>
               <div class="cardio-block-settings">
                 <label class="field">Distancia de cada bloque (km)

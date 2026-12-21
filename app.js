@@ -99,6 +99,7 @@ import {
   updateMaximumSpeedKmh,
 } from './physical-calculations.js';
 import { getRoutineScheduleState } from './routine-plan.js';
+import { createRoutePicker, formatRouteEta } from './route-picker.js';
 import {
   activitySceneKey,
   renderActivityScene,
@@ -2328,6 +2329,39 @@ function focusDistanceActivityType() {
   }
 }
 
+const ROUTE_PICKER_ICONS = { running: '🏃', walking: '🚶', cycling: '🚴' };
+let routePicker = null;
+
+// Se crea la primera vez que se necesita, así no depende del orden en que arranca el resto de la app.
+function getRoutePicker() {
+  if (!routePicker) {
+    routePicker = createRoutePicker({
+      container: '#distanceRoutePicker',
+      select: '#distancePlannedRoute',
+      labelledBy: 'distancePlannedRouteLabel',
+    });
+  }
+  return routePicker;
+}
+
+function toRoutePickerOption(route) {
+  const duration = getPlannedRouteDuration(route);
+  const eta = duration ? formatRouteEta(duration.seconds) : '';
+  const time = eta ? `${duration.approximate ? '~' : ''}${eta}` : '';
+  const distance = formatDistance(route.distanceKm);
+  const activityLabel = getPlannedRouteActivityLabel(route);
+  const kind = route.mode === 'streets' ? 'Por calles' : 'Trazo libre';
+  return {
+    id: route.id,
+    icon: route.activityScope === 'any' ? '🗺️' : ROUTE_PICKER_ICONS[route.activity] || '🗺️',
+    title: route.name,
+    subtitle: `${kind} · ${activityLabel}`,
+    badge: distance,
+    time,
+    summary: [kind, activityLabel, distance, time].filter(Boolean).join(' · '),
+  };
+}
+
 function renderDistanceTracker() {
   const startButton = document.querySelector('#distanceGpsStart');
   const pauseButton = document.querySelector('#distanceGpsPause');
@@ -2362,6 +2396,18 @@ function renderDistanceTracker() {
     <option value="${escapeHtml(route.id)}">${escapeHtml(route.name)} · ${escapeHtml(getPlannedRouteActivityLabel(route))} · ${escapeHtml(formatDistance(route.distanceKm))}</option>
   `).join('')}`;
   plannedRouteSelect.value = plannedRoutes.some((route) => route.id === selectedRouteId) ? selectedRouteId : '';
+  getRoutePicker()?.update({
+    options: [
+      { id: '', icon: '🧭', title: 'Salir sin ruta planificada', subtitle: 'El GPS registrará el recorrido real', badge: 'Libre' },
+      ...plannedRoutes.map(toRoutePickerOption),
+    ],
+    value: plannedRouteSelect.value,
+    emptyNote: !allPlannedRoutes.length
+      ? 'Todavía no hay rutas guardadas. Podés planificar una en Rutas.'
+      : activitySelect.value && !plannedRoutes.length
+        ? 'No hay una ruta guardada para esta actividad.'
+        : '',
+  });
   plannedRouteHint.textContent = !allPlannedRoutes.length
     ? 'Todavía no hay rutas guardadas. Podés planificar una en Rutas o salir sin ruta; el GPS guardará el recorrido real.'
     : activitySelect.value && !plannedRoutes.length
@@ -2378,6 +2424,7 @@ function renderDistanceTracker() {
   cancelButton.hidden = !active;
   activitySelect.disabled = active;
   plannedRouteSelect.disabled = active;
+  getRoutePicker()?.setDisabled(active);
   syncDistanceActivityOptions();
   blockStatus.textContent = active
     ? distanceTracker.lastBlockAnnouncement || `Aviso de voz cada ${configuredBlockDistanceKm} km · ${distanceTracker.completedBlockCount || 0} ${distanceTracker.completedBlockCount === 1 ? 'bloque completado' : 'bloques completados'}.`
@@ -6571,6 +6618,10 @@ function handleAndroidBack() {
 
   if (isOpen('#appConfirmOverlay')) {
     finishAppConfirmation(false);
+    return;
+  }
+  if (routePicker?.isOpen()) {
+    routePicker.close();
     return;
   }
   if (isOpen('#cardioDetailOverlay')) {
