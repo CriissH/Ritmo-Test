@@ -1,4 +1,4 @@
-const CACHE_NAME = 'entrenamiento-personal-shell-v83';
+const CACHE_NAME = 'entrenamiento-personal-shell-v84';
 const APP_SHELL = [
   './',
   './index.html',

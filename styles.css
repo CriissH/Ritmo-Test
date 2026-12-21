@@ -533,14 +533,96 @@ body.dialog-open { overflow: hidden; }
 .distance-activity-card:focus-visible { outline: 3px solid rgba(38,99,75,.35); outline-offset: 3px; }
 .distance-activity-card[aria-checked="true"] { border-color: #132a24; background: #132a24; color: #f6f5f0; box-shadow: 0 5px 12px rgba(19,42,36,.18); }
 .distance-activity-card:disabled { cursor: not-allowed; opacity: .8; }
-.distance-activity-art { position: relative; display: flex; height: 104px; align-items: flex-end; justify-content: center; overflow: hidden; background: linear-gradient(180deg,#dce6df 0 70%,#94ada2 70% 83%,#587b6e 83% 100%); }
-.distance-activity-card[data-activity-value="walking"] .distance-activity-art { background: radial-gradient(circle at 18% 55%,#8fb39e 0 16px,transparent 17px), linear-gradient(180deg,#ebf2ec 0 70%,#a4c1b2 70% 83%,#6d9484 83% 100%); }
-.distance-activity-art svg { position: relative; z-index: 1; display: block; width: auto; max-width: 100%; height: 140%; margin-bottom: -20px; }
-.distance-activity-card[data-activity-value="running"] .distance-activity-art::before { position: absolute; top: 37%; left: 18%; width: 20px; height: 2px; background: #fff; box-shadow: -5px 12px #c2644f; content: ""; }
+.distance-activity-art { position: relative; display: block; aspect-ratio: 200 / 132; overflow: hidden; background: #dce6df; }
+.distance-activity-art .act-scene { display: block; width: 100%; height: 100%; }
 .distance-activity-copy { display: grid; gap: 2px; padding: 9px 5px 10px; }
 .distance-activity-copy strong { font-size: 12px; font-weight: 800; }
 .distance-activity-copy small { color: #6d7d77; font-size: 10px; line-height: 1.3; }
 .distance-activity-card[aria-checked="true"] .distance-activity-copy small { color: rgba(246,245,240,.75); }
+
+/* Escenas animadas de las tarjetas de actividad (ver activity-scenes.js) */
+@keyframes actBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3.5px); }
+}
+@keyframes actWheelSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes actLegSwingA {
+    0%, 100% { transform: rotate(-22deg); }
+    50% { transform: rotate(22deg); }
+}
+@keyframes actLegSwingB {
+    0%, 100% { transform: rotate(22deg); }
+    50% { transform: rotate(-22deg); }
+}
+@keyframes actArmSwingA {
+    0%, 100% { transform: rotate(20deg); }
+    50% { transform: rotate(-20deg); }
+}
+@keyframes actArmSwingB {
+    0%, 100% { transform: rotate(-20deg); }
+    50% { transform: rotate(20deg); }
+}
+@keyframes actTailBounce {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(7deg); }
+}
+@keyframes actBgParallax {
+    from { transform: translateX(0px); }
+    to { transform: translateX(-200px); }
+}
+@keyframes actRoadDash {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: 24; }
+}
+.act-a-bob-run { transform-box: fill-box; transform-origin: center bottom; animation: actBob 0.52s ease-in-out infinite; }
+.act-a-bob-walk { transform-box: fill-box; transform-origin: center bottom; animation: actBob 0.95s ease-in-out infinite; }
+.act-a-bob-bike { transform-box: fill-box; transform-origin: center bottom; animation: actBob 0.65s ease-in-out infinite; }
+.act-a-wheel { transform-box: fill-box; transform-origin: center; animation: actWheelSpin 0.95s linear infinite; }
+.act-a-leg-run-a { transform-box: fill-box; transform-origin: 50% 8%; animation: actLegSwingA 0.52s ease-in-out infinite; }
+.act-a-leg-run-b { transform-box: fill-box; transform-origin: 50% 8%; animation: actLegSwingB 0.52s ease-in-out infinite; }
+.act-a-arm-run-a { transform-box: fill-box; transform-origin: 50% 10%; animation: actArmSwingA 0.52s ease-in-out infinite; }
+.act-a-arm-run-b { transform-box: fill-box; transform-origin: 50% 10%; animation: actArmSwingB 0.52s ease-in-out infinite; }
+.act-a-leg-walk-a { transform-box: fill-box; transform-origin: 50% 8%; animation: actLegSwingA 1.1s ease-in-out infinite; }
+.act-a-leg-walk-b { transform-box: fill-box; transform-origin: 50% 8%; animation: actLegSwingB 1.1s ease-in-out infinite; }
+.act-a-arm-walk-a { transform-box: fill-box; transform-origin: 50% 10%; animation: actArmSwingA 1.1s ease-in-out infinite; }
+.act-a-arm-walk-b { transform-box: fill-box; transform-origin: 50% 10%; animation: actArmSwingB 1.1s ease-in-out infinite; }
+.act-a-tail { transform-box: fill-box; transform-origin: 15% 85%; animation: actTailBounce 0.7s ease-in-out infinite; }
+.act-a-bg-run { animation: actBgParallax 5.2s linear infinite; }
+.act-a-bg-walk { animation: actBgParallax 9.5s linear infinite; }
+.act-a-bg-bike { animation: actBgParallax 4.2s linear infinite; }
+.act-a-road-fast { animation: actRoadDash 0.65s linear infinite; }
+.act-a-road-slow { animation: actRoadDash 1.4s linear infinite; }
+@keyframes actRainFall {
+    0% { transform: translate(0, -10px); opacity: 0; }
+    25% { opacity: 0.85; }
+    100% { transform: translate(-10px, 34px); opacity: 0; }
+}
+@keyframes actWindGust {
+    0% { transform: translateX(18px); opacity: 0; }
+    30% { opacity: 0.7; }
+    100% { transform: translateX(-24px); opacity: 0; }
+}
+@keyframes actSnowDrift {
+    0% { transform: translate(0, -6px); opacity: 0; }
+    25% { opacity: 0.9; }
+    100% { transform: translate(-8px, 36px); opacity: 0; }
+}
+@keyframes actFlashStorm {
+    0%, 88%, 100% { opacity: 0; }
+    90% { opacity: 0.45; }
+    92% { opacity: 0.1; }
+    94% { opacity: 0.35; }
+}
+.act-fx-rain-1 { animation: actRainFall 0.75s linear infinite; }
+.act-fx-rain-2 { animation: actRainFall 0.75s linear 0.25s infinite; }
+.act-fx-rain-3 { animation: actRainFall 0.75s linear 0.5s infinite; }
+.act-fx-wind { animation: actWindGust 1.5s ease-in-out infinite; }
+.act-fx-snow { animation: actSnowDrift 2.2s linear infinite; }
+.act-fx-flash { animation: actFlashStorm 5s ease-in-out infinite; }
+    
 .distance-route-hint { margin: 0 0 14px; }
 .gps-tracker { padding: 14px; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px; border: 1px solid #e8eee8; border-radius: 12px; background: #f9fbf8; }
 .gps-metrics { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 9px; }
@@ -681,7 +763,6 @@ body.dialog-open { overflow: hidden; }
 }
 @media (max-width: 420px) {
   .distance-activity-options { gap: 7px; }
-  .distance-activity-art { height: 88px; }
   .distance-activity-copy { padding-right: 3px; padding-left: 3px; }
   .distance-activity-copy strong { font-size: 11px; }
   .distance-activity-copy small { font-size: 9px; }

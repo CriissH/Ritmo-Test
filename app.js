@@ -99,6 +99,12 @@ import {
   updateMaximumSpeedKmh,
 } from './physical-calculations.js';
 import { getRoutineScheduleState } from './routine-plan.js';
+import {
+  activitySceneKey,
+  renderActivityScene,
+  resolveActivitySceneEnvironment,
+  startActivityPedaling,
+} from './activity-scenes.js';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 
@@ -1705,6 +1711,8 @@ function getHydrationSceneOptions() {
 }
 
 function updateHydrationScene() {
+  // Este es el punto al que ya llega cada cambio de clima o de pestaña visible: de paso se actualizan las tarjetas de actividad.
+  syncActivityCardScenes();
   const stage = document.querySelector('#water-table-stage');
   if (!stage) return;
   const options = getHydrationSceneOptions();
@@ -2235,20 +2243,40 @@ function updateDistanceTrackerDisplay() {
   if (distanceTracker) renderFoxStatusCard(getFoxActivityContext(), { renderScene: false });
 }
 
+// Hora y clima actuales para las tarjetas de actividad. Sin pronóstico cargado el cielo queda despejado.
+function getActivitySceneEnvironment() {
+  return resolveActivitySceneEnvironment({
+    time: foxTimeOfDay(),
+    weather: foxForecast ? foxWeather : null,
+    temperatureC: foxForecast?.temperature,
+  });
+}
+
+let activitySceneShownKey = '';
+
+// Redibuja las tarjetas solo si cambió la franja horaria o el clima, para no reiniciar las animaciones.
+function syncActivityCardScenes() {
+  const container = document.querySelector('#distanceActivityOptions');
+  if (!container?.children.length) return;
+  const environment = getActivitySceneEnvironment();
+  const key = activitySceneKey(environment);
+  if (key === activitySceneShownKey) return;
+  activitySceneShownKey = key;
+  container.querySelectorAll('[data-activity-value]').forEach((button) => {
+    const art = button.querySelector('.distance-activity-art');
+    if (art) art.innerHTML = renderActivityScene(button.dataset.activityValue, environment);
+  });
+}
+
 function renderDistanceActivityOptions() {
   const container = document.querySelector('#distanceActivityOptions');
   if (!container) return;
 
+  const environment = getActivitySceneEnvironment();
+  activitySceneShownKey = activitySceneKey(environment);
   container.innerHTML = DISTANCE_ACTIVITY_OPTIONS.map((option, index) => `
     <button class="distance-activity-card" type="button" role="radio" data-activity-value="${option.value}" aria-checked="false" tabindex="${index === 0 ? '0' : '-1'}">
-      <span class="distance-activity-art" aria-hidden="true">${renderFoxOnly({
-        activity: option.activity,
-        time: 'afternoon',
-        weather: 'temperate',
-        location: 'park',
-        outfit: 'sporty',
-        palette: 'editorial',
-      })}</span>
+      <span class="distance-activity-art" aria-hidden="true">${renderActivityScene(option.activity, environment)}</span>
       <span class="distance-activity-copy"><strong>${option.title}</strong><small>${option.subtitle}</small></span>
     </button>
   `).join('');
@@ -6525,6 +6553,8 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 }
 
 renderDistanceActivityOptions();
+startActivityPedaling(document.querySelector('#distanceActivityOptions'));
+setInterval(syncActivityCardScenes, 60 * 1000);
 configureCloudSync();
 renderAll();
 
