@@ -2398,7 +2398,17 @@ function renderDistanceTracker() {
   plannedRouteSelect.value = plannedRoutes.some((route) => route.id === selectedRouteId) ? selectedRouteId : '';
   getRoutePicker()?.update({
     options: [
-      { id: '', icon: '🧭', title: 'Salir sin ruta planificada', subtitle: 'El GPS registrará el recorrido real', badge: 'Libre' },
+      {
+        id: '',
+        icon: '🧭',
+        title: 'Salir sin ruta planificada',
+        subtitle: 'El GPS registrará el recorrido real',
+        badge: 'Libre',
+        // Lo que se lee en el botón cuando no hay ruta elegida: invita a abrir el selector o explica por qué no hay nada que elegir.
+        summary: plannedRoutes.length
+          ? `Tocá para elegir una de tus ${plannedRoutes.length} ${plannedRoutes.length === 1 ? 'ruta' : 'rutas'}`
+          : allPlannedRoutes.length ? 'No hay rutas guardadas para esta actividad' : 'Todavía no tenés rutas guardadas',
+      },
       ...plannedRoutes.map(toRoutePickerOption),
     ],
     value: plannedRouteSelect.value,
@@ -2407,6 +2417,7 @@ function renderDistanceTracker() {
       : activitySelect.value && !plannedRoutes.length
         ? 'No hay una ruta guardada para esta actividad.'
         : '',
+    emptyAction: { label: 'Planificar una ruta', onClick: () => navigate('rutas') },
   });
   plannedRouteHint.textContent = !allPlannedRoutes.length
     ? 'Todavía no hay rutas guardadas. Podés planificar una en Rutas o salir sin ruta; el GPS guardará el recorrido real.'

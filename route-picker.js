@@ -51,18 +51,22 @@ export function createRoutePicker({
   let options = [];
   let selectedId = '';
   let emptyNote = '';
+  let emptyAction = null;
   let disabled = false;
   let open = false;
   let renderedKey = '';
 
   root.innerHTML = `
-    <button type="button" class="route-picker-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="${uid}-sheet"${labelledBy ? ` aria-labelledby="${escapeText(labelledBy)} ${uid}-title"` : ''}>
+    <button type="button" class="route-picker-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="${uid}-sheet" aria-describedby="${uid}-summary"${labelledBy ? ` aria-labelledby="${escapeText(labelledBy)} ${uid}-title"` : ''}>
       <span class="route-picker-icon" id="${uid}-icon" aria-hidden="true"></span>
       <span class="route-picker-text">
         <strong id="${uid}-title"></strong>
         <small id="${uid}-summary"></small>
       </span>
-      ${CHEVRON}
+      <span class="route-picker-action" aria-hidden="true">
+        <span id="${uid}-action"></span>
+        ${CHEVRON}
+      </span>
     </button>`;
 
   // La hoja vive en <body> para que ningún contenedor con overflow la recorte.
@@ -89,6 +93,7 @@ export function createRoutePicker({
   const iconEl = root.querySelector(`#${uid}-icon`);
   const titleEl = root.querySelector(`#${uid}-title`);
   const summaryEl = root.querySelector(`#${uid}-summary`);
+  const actionEl = root.querySelector(`#${uid}-action`);
   const panel = backdrop.querySelector('.route-picker-panel');
   const list = backdrop.querySelector('.route-picker-list');
   const closeButton = backdrop.querySelector('.route-picker-close');
@@ -100,6 +105,10 @@ export function createRoutePicker({
     iconEl.textContent = active?.icon || '🧭';
     titleEl.textContent = active?.title || 'Salir sin ruta planificada';
     summaryEl.textContent = active?.summary || active?.subtitle || '';
+    // La opción con id vacío es "salir sin ruta": todo lo demás son rutas guardadas que se pueden elegir.
+    const routeCount = options.filter((option) => option.id !== '').length;
+    actionEl.textContent = routeCount === 0 ? 'Sin rutas' : selectedId === '' ? 'Elegir' : 'Cambiar';
+    trigger.classList.toggle('is-empty', routeCount === 0);
     trigger.disabled = disabled;
   }
 
@@ -123,7 +132,10 @@ export function createRoutePicker({
   function renderList() {
     const scrollTop = list.scrollTop;
     list.innerHTML = options.map(renderRow).join('')
-      + (emptyNote ? `<p class="route-picker-empty">${escapeText(emptyNote)}</p>` : '');
+      + (emptyNote ? `<p class="route-picker-empty">${escapeText(emptyNote)}</p>` : '')
+      + (emptyNote && emptyAction?.label
+        ? `<button type="button" class="route-picker-cta" data-route-picker-cta>${escapeText(emptyAction.label)}</button>`
+        : '');
     list.scrollTop = scrollTop;
   }
 
@@ -170,6 +182,11 @@ export function createRoutePicker({
     if (event.target === backdrop) setOpen(false);
   });
   list.addEventListener('click', (event) => {
+    if (event.target.closest('[data-route-picker-cta]')) {
+      setOpen(false);
+      emptyAction?.onClick?.();
+      return;
+    }
     const row = event.target.closest('.route-picker-row');
     if (row) choose(row.dataset.routeId ?? '');
   });
@@ -193,7 +210,7 @@ export function createRoutePicker({
       return;
     }
     if (event.key === 'Tab') {
-      const focusable = [closeButton, ...items];
+      const focusable = [closeButton, ...items, ...list.querySelectorAll('[data-route-picker-cta]')];
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -208,11 +225,12 @@ export function createRoutePicker({
 
   return {
     /** Actualiza las opciones. Solo redibuja la lista si algo cambió, para no perder el scroll. */
-    update({ options: nextOptions = [], value = '', emptyNote: nextEmptyNote = '' } = {}) {
+    update({ options: nextOptions = [], value = '', emptyNote: nextEmptyNote = '', emptyAction: nextEmptyAction = null } = {}) {
       options = nextOptions;
       emptyNote = nextEmptyNote;
+      emptyAction = nextEmptyAction;
       selectedId = options.some((option) => option.id === value) ? value : (options[0]?.id ?? '');
-      const key = JSON.stringify([options, selectedId, emptyNote]);
+      const key = JSON.stringify([options, selectedId, emptyNote, emptyAction?.label]);
       renderTrigger();
       if (key !== renderedKey) {
         renderedKey = key;
