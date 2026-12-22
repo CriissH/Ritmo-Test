@@ -529,15 +529,15 @@ body.dialog-open { overflow: hidden; }
 .distance-activity-field { grid-column: 1 / -1; }
 .distance-activity-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .distance-activity-card { position: relative; min-width: 0; padding: 0; overflow: hidden; border: 2px solid #e5e2d9; border-radius: 20px; background: #f9f8f4; color: #132a24; text-align: center; cursor: pointer; transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease, background .16s ease, filter .16s ease; }
-.distance-activity-card:hover { border-color: #b8c7c0; transform: translateY(-1px); }
+.distance-activity-card:hover { border-color: #5b936c; transform: translateY(-1px); }
 .distance-activity-card:focus-visible { outline: 3px solid rgba(38,99,75,.35); outline-offset: 3px; }
 .distance-activity-card[aria-checked="true"] { z-index: 2; transform: scale(1.05); border-color: #26634b; background: #132a24; color: #f6f5f0; box-shadow: 0 0 0 3px rgba(38,99,75,.42), 0 12px 24px rgba(19,42,36,.3); }
 .distance-activity-card[aria-checked="true"]:hover { transform: scale(1.05) translateY(-1px); }
-.distance-activity-card[aria-checked="true"]::after { content: "✓"; position: absolute; z-index: 3; top: 6px; right: 6px; display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: #f6f5f0; color: #132a24; font-size: 12px; font-weight: 900; line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.distance-activity-card[aria-checked="true"]::after { content: "✓"; position: absolute; z-index: 3; top: 6px; right: 6px; display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: #417759; color: #f0f7f2; font-size: 12px; font-weight: 900; line-height: 1; box-shadow: 0 0 0 2px #f0f7f2, 0 2px 6px rgba(0,0,0,.35); }
 .distance-activity-options:has(.distance-activity-card[aria-checked="true"]) .distance-activity-card[aria-checked="false"] { filter: saturate(.7) brightness(.9); }
 .distance-activity-options:has(.distance-activity-card[aria-checked="true"]) .distance-activity-card[aria-checked="false"]:hover { filter: none; }
 @media (prefers-color-scheme: dark) {
-  .distance-activity-card[aria-checked="true"] { border-color: #f2efe6; box-shadow: 0 0 0 3px rgba(242,239,230,.24), 0 12px 26px rgba(0,0,0,.55); }
+  .distance-activity-card[aria-checked="true"] { border-color: #87ae93; box-shadow: 0 0 0 3px rgba(91,147,108,.38), 0 12px 26px rgba(0,0,0,.55); }
 }
 .distance-activity-card:disabled { cursor: not-allowed; opacity: .8; }
 .distance-activity-art { position: relative; display: block; aspect-ratio: 200 / 132; overflow: hidden; background: #dce6df; }
@@ -1243,7 +1243,7 @@ body.dialog-open { overflow: hidden; }
 .route-picker-text { display: grid; min-width: 0; flex: 1; gap: 1px; }
 .route-picker-text strong { overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .route-picker-text small { overflow: hidden; color: #84908a; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.route-picker-action { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 7px 9px 7px 12px; border-radius: 999px; background: #132a24; color: #f6f5f0; font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.route-picker-action { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 7px 9px 7px 12px; border-radius: 999px; background: var(--green); color: #f6f5f0; font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap; }
 .route-picker-chevron { flex: none; transition: transform .2s ease; }
 .route-picker-trigger[aria-expanded="true"] .route-picker-chevron { transform: rotate(180deg); }
 .route-picker-trigger.is-empty { border-style: dashed; box-shadow: none; }
@@ -1292,9 +1292,9 @@ body.dialog-open { overflow: hidden; }
 }
 
 @media (prefers-color-scheme: dark) {
-  .route-picker-trigger { border-color: #4b6b62; background: #162420; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
-  .route-picker-trigger:hover { border-color: #c6a463; }
+  .route-picker-trigger { border-color: #5b936c; background: #162420; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .route-picker-trigger:hover { border-color: #87ae93; }
   .route-picker-icon { background: #1b2c25; }
-  .route-picker-action { background: #c6a463; color: #132a24; }
+  .route-picker-action { background: #417759; color: #f0f7f2; }
   .route-picker-trigger.is-empty .route-picker-action { background: transparent; box-shadow: inset 0 0 0 1px #4b6b62; color: #9cb0a9; }
 }
