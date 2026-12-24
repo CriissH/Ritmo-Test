@@ -101,11 +101,21 @@ import {
 import { getRoutineScheduleState } from './routine-plan.js';
 import { createRoutePicker, formatRouteEta } from './route-picker.js';
 import {
+  commitRouteEdit,
+  getPlannerStateFromRoute,
+  moveWaypoint,
+  removeWaypoint,
+  replaceStreetPoint,
+  resolveRouteVersionAt,
+} from './planned-route-edit.js';
+import {
   activitySceneKey,
   renderActivityScene,
   resolveActivitySceneEnvironment,
   startActivityPedaling,
 } from './activity-scenes.js';
+import { canTrackInBackground, startGpsWatch, stopGpsWatch } from './gps-watch.js';
+import { getDisplayedSpeedKmh, isFatalGpsError } from './gps-position.js';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 
@@ -303,6 +313,8 @@ let routePlanner = {
   distanceKm: null,
   durationSeconds: null,
   loading: false,
+  editingId: null,
+  replacing: null,
   status: 'Primero elegí el inicio; después tocá ese lugar en el mapa.',
 };
 let deferredInstallPrompt;
@@ -1960,14 +1972,49 @@ function renderPlannedRouteRow(route) {
   const duration = getPlannedRouteDuration(route);
   const durationText = duration ? `${duration.approximate ? '~' : ''}${formatActivityDuration(duration.seconds)}` : '—';
   const id = escapeHtml(route.id);
+  const isEditing = routePlanner.editingId === route.id;
   return `
-      <div class="history-row planned-route-row">
+      <div class="history-row planned-route-row${isEditing ? ' is-editing' : ''}">
         <div class="planned-route-info"><h3>${escapeHtml(route.name)}</h3><p>${route.mode === 'streets' ? 'Por calles' : 'Trazo libre'} · ${escapeHtml(getPlannedRouteActivityLabel(route))}</p></div>
         <div class="planned-route-stat"><strong>${escapeHtml(formatDistance(route.distanceKm))}</strong><small>Distancia</small></div>
         <div class="planned-route-stat"><strong>${escapeHtml(durationText)}</strong><small>Tiempo estimado</small></div>
+        <button class="text-button planned-route-action" type="button" data-edit-planned-route="${id}"${isEditing ? ' disabled' : ''}>${isEditing ? 'Editando' : 'Editar'}</button>
         <button class="text-button planned-route-action" type="button" data-show-planned-route="${id}">Ver mapa</button>
         <button class="text-button distance-remove planned-route-action" type="button" data-remove-planned-route="${id}">Quitar</button>
       </div>`;
+}
+
+// Puntos del recorrido por calles tal como se pueden editar: el inicio y el destino se mueven; las referencias también se quitan y reordenan.
+function getEditableRouteStops() {
+  if (routePlanner.mode !== 'streets' || !routePlanner.origin) return [];
+  const stops = [{ kind: 'origin', index: 0, label: 'Inicio' }];
+  routePlanner.waypoints.forEach((_, index) => stops.push({ kind: 'waypoint', index, label: `Referencia ${index + 1}` }));
+  if (routePlanner.destination) stops.push({ kind: 'destination', index: 0, label: 'Destino' });
+  if (routePlanner.loop) stops.push({ kind: 'return', index: 0, label: 'Regreso al inicio' });
+  return stops;
+}
+
+function renderEditableRouteStop(stop) {
+  const label = escapeHtml(stop.label);
+  if (stop.kind === 'return') return `<li><span class="route-stop-label">${label}</span></li>`;
+  const moving = routePlanner.replacing?.kind === stop.kind && routePlanner.replacing.index === stop.index;
+  const locked = routePlanner.loading ? ' disabled' : '';
+  const data = `data-stop-kind="${stop.kind}" data-stop-index="${stop.index}"`;
+  const reorder = stop.kind === 'waypoint'
+    ? `<button type="button" data-stop-action="up" ${data} aria-label="Subir ${label}"${locked || stop.index === 0 ? ' disabled' : ''}>↑</button>
+       <button type="button" data-stop-action="down" ${data} aria-label="Bajar ${label}"${locked || stop.index === routePlanner.waypoints.length - 1 ? ' disabled' : ''}>↓</button>`
+    : '';
+  const remove = stop.kind === 'waypoint'
+    ? `<button type="button" data-stop-action="remove" ${data} aria-label="Quitar ${label}"${locked}>Quitar</button>`
+    : '';
+  return `<li class="route-stop${moving ? ' is-moving' : ''}">
+      <span class="route-stop-label">${label}</span>
+      <span class="route-stop-actions">
+        ${reorder}
+        <button type="button" data-stop-action="move" ${data} aria-pressed="${moving}"${locked}>${moving ? 'Cancelar' : 'Mover'}</button>
+        ${remove}
+      </span>
+    </li>`;
 }
 
 function renderRoutePlanner() {
@@ -2035,7 +2082,14 @@ function renderRoutePlanner() {
   const routeStops = getStreetRouteLocations();
   const routeStopsList = document.querySelector('#routePlannerStops');
   routeStopsList.hidden = mode !== 'streets' || routeStops.length === 0;
-  routeStopsList.innerHTML = routeStops.map((stop) => `<li>${escapeHtml(stop.label)}</li>`).join('');
+  if (!routePlanner.selecting) routePlanner.replacing = null;
+  routeStopsList.innerHTML = getEditableRouteStops().map(renderEditableRouteStop).join('');
+  const editingRoute = routePlanner.editingId ? state.plannedRoutes.find((item) => item.id === routePlanner.editingId) : null;
+  document.querySelector('#routeEditBanner').hidden = !routePlanner.editingId;
+  if (routePlanner.editingId) document.querySelector('#routeEditTitle').textContent = `Editando “${editingRoute?.name || 'ruta'}”`;
+  const saveLabel = routePlanner.editingId ? 'Guardar cambios' : 'Guardar ruta';
+  document.querySelector('#routePlannerSaveStreets').textContent = saveLabel;
+  document.querySelector('#routePlannerSaveDraw').textContent = saveLabel;
   document.querySelector('#plannedRouteList').innerHTML = state.plannedRoutes.length
     ? [...state.plannedRoutes].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(renderPlannedRouteRow).join('')
     : '<p class="empty-note">Las rutas que planifiques aparecerán acá. Se guardan solo en este dispositivo.</p>';
@@ -2054,18 +2108,25 @@ function handleRoutePlannerMapClick(event) {
     renderRoutePlanner();
   } else if (routePlanner.mode === 'streets' && routePlanner.selecting) {
     const selection = routePlanner.selecting;
-    if (selection === 'origin') {
+    const replacing = routePlanner.replacing;
+    if (replacing) {
+      // Mover un punto que ya existe: el resto del recorrido se conserva.
+      Object.assign(routePlanner, replaceStreetPoint(routePlanner, replacing, point));
+      routePlanner.replacing = null;
+    } else if (selection === 'origin') {
       routePlanner.origin = point;
       routePlanner.waypoints = [];
       routePlanner.destination = null;
     } else if (selection === 'waypoint') routePlanner.waypoints.push(point);
     else if (selection === 'destination') routePlanner.destination = point;
-    if (selection !== 'waypoint') routePlanner.selecting = '';
+    if (selection !== 'waypoint' || replacing) routePlanner.selecting = '';
     routePlanner.routePoints = [];
     routePlanner.routeOptions = [];
     routePlanner.distanceKm = null;
     routePlanner.durationSeconds = null;
-    routePlanner.status = selection === 'origin'
+    routePlanner.status = replacing
+      ? 'Punto movido. Tocá “Recalcular ruta” para actualizar el recorrido.'
+      : selection === 'origin'
       ? 'Inicio elegido. Elegí un destino o cerrá el recorrido volviendo al inicio.'
       : selection === 'waypoint'
         ? `Punto de referencia ${routePlanner.waypoints.length} agregado. Podés sumar otro o calcular el recorrido.`
@@ -2185,6 +2246,10 @@ function savePlannedRoute(mode) {
     showToast('Primero terminá de trazar o calcular una ruta.');
     return;
   }
+  if (routePlanner.editingId) {
+    updatePlannedRoute(mode, name);
+    return;
+  }
   const now = new Date().toISOString();
   const route = {
     id: makeId('route'),
@@ -2219,6 +2284,7 @@ function getDistanceElapsedMs() {
 }
 
 function updateDistanceTrackerDisplay() {
+  if (document.hidden) return;
   const distanceReadout = document.querySelector('#distanceGpsReadout');
   if (!distanceReadout) return;
   const distance = distanceCompletion?.distanceKm ?? (distanceTracker ? metersToKilometers(distanceTracker.distanceMeters) : 0);
@@ -2227,9 +2293,10 @@ function updateDistanceTrackerDisplay() {
   document.querySelector('#distanceGpsDuration').textContent = formatActivityDuration(duration);
   document.querySelector('#distanceGpsPace').textContent = formatPace(distance, duration);
   document.querySelector('#distanceGpsAverageSpeed').textContent = formatSpeed(distance, duration);
-  document.querySelector('#distanceGpsCurrentSpeed').textContent = distanceTracker?.currentSpeedKmh == null
+  const displayedSpeedKmh = getDisplayedSpeedKmh(distanceTracker || {});
+  document.querySelector('#distanceGpsCurrentSpeed').textContent = displayedSpeedKmh == null
     ? '—'
-    : formatSpeedKmh(distanceTracker.currentSpeedKmh);
+    : formatSpeedKmh(displayedSpeedKmh);
   const caloriesKcal = distanceCompletion
     ? distanceCompletion.caloriesKcal
     : distanceTracker
@@ -2363,6 +2430,7 @@ function toRoutePickerOption(route) {
 }
 
 function renderDistanceTracker() {
+  if (document.hidden) return; // en segundo plano no hay nada que mostrar; al volver se redibuja (ver visibilitychange)
   const startButton = document.querySelector('#distanceGpsStart');
   const pauseButton = document.querySelector('#distanceGpsPause');
   const finishButton = document.querySelector('#distanceGpsFinish');
@@ -2847,9 +2915,41 @@ function saveDistanceActivity({
   return true;
 }
 
+// En segundo plano la pantalla no se ve: se apaga la brújula (genera decenas de eventos por segundo) y no se redibuja nada.
+// Las lecturas GPS siguen llegando y guardándose; al volver se actualiza todo de una vez.
+document.addEventListener('visibilitychange', () => {
+  const tracker = distanceTracker;
+  if (!tracker?.started || tracker.paused) return;
+  if (document.hidden) {
+    if (tracker.headingHandler) {
+      stopDistanceHeadingTracking(tracker);
+      tracker.headingPausedForBackground = true;
+    }
+    return;
+  }
+  if (tracker.headingPausedForBackground) {
+    tracker.headingPausedForBackground = false;
+    startDistanceHeadingTracking(tracker);
+  }
+  renderDistanceTracker();
+  updateDistanceTrackerDisplay();
+  if (tracker.currentLocation) {
+    setMapDisplay(
+      tracker.route,
+      'Recorrido GPS real en curso · planificado en línea punteada',
+      false,
+      tracker.plannedRoute?.stops || [],
+      tracker.plannedRoute?.points || [],
+      tracker.currentLocation,
+      tracker.currentLocationAccuracy,
+      tracker.currentHeadingDegrees,
+    );
+  }
+});
+
 function clearDistanceTracker() {
   stopDistanceHeadingTracking(distanceTracker);
-  if (distanceTracker?.watchId != null) navigator.geolocation?.clearWatch(distanceTracker.watchId);
+  stopGpsWatch(distanceTracker?.watchId);
   clearInterval(distanceTrackerTimer);
   distanceTrackerTimer = undefined;
   distanceTracker = null;
@@ -3052,7 +3152,7 @@ function startDistanceGps() {
     showToast('Primero prepará una salida GPS desde Rutina.');
     return;
   }
-  if (!navigator.geolocation || !window.isSecureContext) {
+  if (!canTrackInBackground() && (!navigator.geolocation || !window.isSecureContext)) {
     showToast('El GPS necesita HTTPS y permiso de ubicación. El enlace HTTP con la IP de la red local no habilita GPS; usá la dirección HTTPS con el certificado local instalado.');
     return;
   }
@@ -3069,11 +3169,23 @@ function startDistanceGps() {
   }
   tracker.lastPosition = null;
   tracker.currentSpeedKmh = null;
+  tracker.signalLost = false;
+  tracker.lastFixAt = null;
   tracker.paused = false;
   tracker.status = 'Buscando señal GPS…';
   startDistanceHeadingTracking(tracker);
-  tracker.watchId = navigator.geolocation.watchPosition((position) => {
+  tracker.watchId = startGpsWatch(tracker.type, (position) => {
     if (distanceTracker !== tracker) return;
+    tracker.lastFixAt = Date.now();
+    if (tracker.signalLost) {
+      // Volvió la señal tras un corte: el nuevo tramo no se une con el anterior para no sumar distancia que no se midió.
+      tracker.signalLost = false;
+      tracker.lastPosition = null;
+      if (tracker.route.length && tracker.route[tracker.route.length - 1] !== null) {
+        tracker.route.push(null);
+        tracker.routeSamples.push(null);
+      }
+    }
     const { latitude, longitude, accuracy } = position.coords;
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) || accuracy > 500) {
       tracker.status = 'Señal GPS imprecisa; buscando una ubicación mejor…';
@@ -3171,21 +3283,27 @@ function startDistanceGps() {
     renderDistanceTracker();
   }, (error) => {
     if (distanceTracker !== tracker) return;
+    if (!isFatalGpsError(error)) {
+      // Señal perdida o tiempo agotado (túnel, edificio, el sistema frenó la app un rato): es temporal.
+      // El recorrido y el cronómetro siguen, y se retoma solo cuando vuelva la señal.
+      tracker.signalLost = true;
+      tracker.status = 'Sin señal GPS por ahora. El recorrido sigue activo y se retoma solo cuando vuelva la señal; si no vuelve, revisá que la ubicación del dispositivo esté activada.';
+      renderDistanceTracker();
+      return;
+    }
     tracker.elapsedMs = getDistanceElapsedMs();
     tracker.startedAt = null;
     tracker.paused = true;
     tracker.lastPosition = null;
     stopDistanceHeadingTracking(tracker);
-    if (tracker.watchId != null) navigator.geolocation.clearWatch(tracker.watchId);
+    stopGpsWatch(tracker.watchId);
     tracker.watchId = null;
     clearInterval(distanceTrackerTimer);
     distanceTrackerTimer = undefined;
-    tracker.status = error.code === 1
-      ? 'No se concedió permiso de ubicación. Podés probar de nuevo o cargar la distancia manualmente.'
-      : 'No se pudo obtener señal GPS. Revisá la ubicación del dispositivo o cargá la distancia manualmente.';
+    tracker.status = 'No se concedió permiso de ubicación. Podés probar de nuevo o cargar la distancia manualmente.';
     renderDistanceTracker();
     renderMascot();
-  }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+  }, { onNotificationsDenied: () => showToast('Sin permiso de notificaciones Android no muestra el aviso de seguimiento, pero el GPS sigue registrando.') });
   clearInterval(distanceTrackerTimer);
   distanceTrackerTimer = setInterval(updateDistanceTrackerDisplay, 1000);
   renderDistanceTracker();
@@ -3200,7 +3318,7 @@ function pauseDistanceGps() {
   distanceTracker.lastPosition = null;
   distanceTracker.currentSpeedKmh = null;
   stopDistanceHeadingTracking(distanceTracker);
-  if (distanceTracker.watchId != null) navigator.geolocation.clearWatch(distanceTracker.watchId);
+  stopGpsWatch(distanceTracker.watchId);
   distanceTracker.watchId = null;
   clearInterval(distanceTrackerTimer);
   distanceTrackerTimer = undefined;
@@ -5810,6 +5928,7 @@ document.querySelector('#routePlannerClearStreet').addEventListener('click', cle
 
 document.querySelector('#routePlannerSaveDraw').addEventListener('click', () => savePlannedRoute('draw'));
 function requestRoutePlannerPoint(selection, prompt) {
+  routePlanner.replacing = null;
   const canceling = routePlanner.selecting === selection;
   routePlanner.selecting = canceling ? '' : selection;
   routePlanner.status = canceling ? 'Selección cancelada. Podés seguir armando el recorrido.' : prompt;
@@ -5873,7 +5992,149 @@ document.querySelector('#routePlannerOptions').addEventListener('click', (event)
 });
 document.querySelector('#routePlannerSaveStreets').addEventListener('click', () => savePlannedRoute('streets'));
 
+// ---------- Edición de rutas guardadas ----------
+// Editar cambia la ruta hacia adelante. Las actividades ya hechas no se tocan: guardan su propia distancia GPS
+// y, para el plan punteado del historial, la ruta conserva sus versiones anteriores (ver planned-route-edit.js).
+
+function invalidateStreetRoute(status) {
+  routePlanner.routePoints = [];
+  routePlanner.routeOptions = [];
+  routePlanner.selectedRouteOption = 0;
+  routePlanner.distanceKm = null;
+  routePlanner.durationSeconds = null;
+  routePlanner.status = status;
+  setRoutePlannerMapDisplay([], 'Puntos elegidos · recalculá por calles', true, getStreetRouteMapMarkers());
+  renderRoutePlanner();
+}
+
+function exitRouteEditing() {
+  routePlanner.editingId = null;
+  routePlanner.replacing = null;
+  document.querySelector('#plannedRouteName').value = '';
+  document.querySelector('#routePlannerActivityScope').value = 'activity';
+  clearRoutePlanner();
+}
+
+function startEditingPlannedRoute(routeId) {
+  if (distanceTracker || distanceCompletion) {
+    showToast('Terminá y guardá la salida en curso antes de editar una ruta.');
+    return;
+  }
+  const route = state.plannedRoutes.find((item) => item.id === routeId);
+  if (!route) return;
+  const isStreets = route.mode === 'streets';
+  const points = (route.points || []).map((point) => [...point]);
+  Object.assign(routePlanner, {
+    mode: isStreets ? 'streets' : 'draw',
+    activity: route.activity,
+    editingId: route.id,
+    replacing: null,
+    selecting: '',
+    drawing: false,
+    loading: false,
+    ...(isStreets ? getPlannerStateFromRoute(route) : { origin: null, waypoints: [], destination: null, loop: false }),
+    points: isStreets ? [] : points,
+    routePoints: points,
+    routeOptions: isStreets
+      ? [{ points, distanceKm: route.distanceKm, durationSeconds: route.durationSeconds ?? null, instructions: route.instructions || [] }]
+      : [],
+    selectedRouteOption: 0,
+    distanceKm: route.distanceKm,
+    durationSeconds: route.durationSeconds ?? null,
+    status: isStreets
+      ? `Editando “${route.name}”. Mové, quitá o sumá puntos y tocá “Recalcular ruta”. Tus actividades anteriores no cambian.`
+      : `Editando “${route.name}”. Deshacé puntos o seguí dibujando. Tus actividades anteriores no cambian.`,
+  });
+  document.querySelector('#plannedRouteName').value = route.name;
+  document.querySelector('#routePlannerActivity').value = route.activity;
+  document.querySelector('#routePlannerActivityScope').value = route.activityScope === 'any' ? 'any' : 'activity';
+  document.querySelector('#routePlannerMode').value = routePlanner.mode;
+  const showEditedRoute = () => setRoutePlannerMapDisplay(
+    points,
+    `Editando ${route.name} · ${formatDistance(route.distanceKm)}`,
+    true,
+    isStreets ? getStreetRouteMapMarkers() : [],
+  );
+  showEditedRoute();
+  renderRoutePlanner();
+  navigate('rutas', { keepScroll: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    showEditedRoute();
+    document.querySelector('#routePlannerPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+}
+
+function updatePlannedRoute(mode, name) {
+  const index = state.plannedRoutes.findIndex((item) => item.id === routePlanner.editingId);
+  if (index === -1) {
+    showToast('Esa ruta ya no existe.');
+    exitRouteEditing();
+    return;
+  }
+  const previous = state.plannedRoutes[index];
+  const updated = commitRouteEdit(previous, {
+    name,
+    mode,
+    activity: routePlanner.activity,
+    activityScope: document.querySelector('#routePlannerActivityScope').value === 'any' ? 'any' : 'activity',
+    points: routePlanner.routePoints,
+    distanceKm: routePlanner.distanceKm,
+    durationSeconds: routePlanner.durationSeconds,
+    stops: mode === 'streets' ? getStreetRouteLocations() : [],
+    instructions: mode === 'streets' ? routePlanner.routeOptions[routePlanner.selectedRouteOption]?.instructions || [] : [],
+  }, state.distanceActivities, new Date().toISOString());
+  state.plannedRoutes[index] = updated;
+  if (!persist()) {
+    state.plannedRoutes[index] = previous;
+    return;
+  }
+  exitRouteEditing();
+  renderAll();
+  setRoutePlannerMapDisplay(updated.points, `${updated.name} · ${formatDistance(updated.distanceKm)}`, true, updated.stops || []);
+  showToast('Ruta actualizada. Tus actividades anteriores conservan su distancia y su plan.');
+}
+
+document.querySelector('#routeEditCancel').addEventListener('click', () => {
+  exitRouteEditing();
+  showToast('Edición cancelada. La ruta quedó como estaba.');
+});
+
+document.querySelector('#routePlannerStops').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-stop-action]');
+  if (!button || button.disabled || routePlanner.loading) return;
+  const { stopKind: kind, stopAction: action } = button.dataset;
+  const index = Number(button.dataset.stopIndex);
+  if (action === 'move') {
+    const cancel = routePlanner.replacing?.kind === kind && routePlanner.replacing.index === index;
+    routePlanner.replacing = cancel ? null : { kind, index };
+    routePlanner.selecting = cancel ? '' : kind;
+    const target = kind === 'origin' ? 'el inicio' : kind === 'destination' ? 'el destino' : `la referencia ${index + 1}`;
+    routePlanner.status = cancel
+      ? 'Selección cancelada. Podés seguir armando el recorrido.'
+      : `Tocá en el mapa el nuevo lugar para ${target}.`;
+    renderRoutePlanner();
+    return;
+  }
+  if (kind !== 'waypoint') return;
+  if (routePlanner.replacing) {
+    routePlanner.replacing = null;
+    routePlanner.selecting = '';
+  }
+  if (action === 'remove') {
+    routePlanner.waypoints = removeWaypoint(routePlanner.waypoints, index);
+    invalidateStreetRoute(`Se quitó la referencia ${index + 1}. Recalculá la ruta para actualizar el recorrido.`);
+  } else if (action === 'up' || action === 'down') {
+    routePlanner.waypoints = moveWaypoint(routePlanner.waypoints, index, action === 'up' ? -1 : 1);
+    invalidateStreetRoute('Se cambió el orden de las referencias. Recalculá la ruta para actualizar el recorrido.');
+  }
+});
+
 document.querySelector('#plannedRouteList').addEventListener('click', async (event) => {
+  const editButton = event.target.closest('[data-edit-planned-route]');
+  if (editButton) {
+    startEditingPlannedRoute(editButton.dataset.editPlannedRoute);
+    return;
+  }
   const viewButton = event.target.closest('[data-show-planned-route]');
   if (viewButton) {
     const route = state.plannedRoutes.find((item) => item.id === viewButton.dataset.showPlannedRoute);
@@ -5897,6 +6158,7 @@ document.querySelector('#plannedRouteList').addEventListener('click', async (eve
     danger: true,
   }))) return;
   state.plannedRoutes = state.plannedRoutes.filter((item) => item.id !== route.id);
+  if (routePlanner.editingId === route.id) exitRouteEditing();
   if (persist()) renderAll();
 });
 
@@ -5910,7 +6172,7 @@ document.querySelector('#distanceHistory').addEventListener('click', async (even
   if (viewButton) {
     const activity = state.distanceActivities.find((item) => item.id === viewButton.dataset.showActivityRoute);
     if (!activity) return;
-    const plannedRoute = state.plannedRoutes.find((route) => route.id === activity.plannedRouteId);
+    const plannedRoute = resolveRouteVersionAt(state.plannedRoutes.find((route) => route.id === activity.plannedRouteId), activity.createdAt);
     setMapDisplay(
       activity.route,
       `${DISTANCE_ACTIVITY_LABELS[activity.type] || 'Actividad'} · ${formatDistance(activity.distanceKm)} · recorrido GPS real`,
@@ -6584,7 +6846,7 @@ document.addEventListener('visibilitychange', () => {
     updateHydrationScene();
   }
 });
-setInterval(updateHydrationScene, 60_000);
+setInterval(() => { if (!document.hidden) updateHydrationScene(); }, 60_000);
 setInterval(updateScheduledRoutineFox, 30_000);
 
 window.addEventListener('beforeinstallprompt', (event) => {
@@ -6612,7 +6874,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 renderDistanceActivityOptions();
 startActivityPedaling(document.querySelector('#distanceActivityOptions'));
-setInterval(syncActivityCardScenes, 60 * 1000);
+setInterval(() => { if (!document.hidden) syncActivityCardScenes(); }, 60 * 1000);
 configureCloudSync();
 renderAll();
 

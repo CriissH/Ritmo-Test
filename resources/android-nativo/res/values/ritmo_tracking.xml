@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Textos y estilo de la notificación persistente que muestra el servicio de ubicación en segundo plano
+  (@capacitor-community/background-geolocation). Los valores van en una sola línea y sin espacios:
+  el plugin no los recorta.
+-->
+<resources>
+    <string name="capacitor_background_geolocation_notification_channel_name">Seguimiento de actividad</string>
+    <string name="capacitor_background_geolocation_notification_icon">drawable/ic_tracking</string>
+    <string name="capacitor_background_geolocation_notification_color">#417759</string>
+</resources>

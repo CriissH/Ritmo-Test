@@ -872,6 +872,7 @@ export function setMapDisplay(points, title, fit = false, markers = [], plannedP
   distanceMapDisplay = { points, plannedPoints, markers, currentLocation, currentLocationAccuracy, currentHeadingDegrees, title };
   const caption = document.querySelector('#distanceMapCaption');
   if (caption) caption.textContent = title;
+  if (document.hidden) return; // en segundo plano solo se guarda; al volver la app lo vuelve a pedir
   drawMapDisplay(maps.distance, distanceMapDisplay, { fit, center: currentLocation, zoom: getLocationMapZoom(currentLocationAccuracy) });
 }
 

@@ -502,6 +502,13 @@
                 <div><p class="eyebrow">PLANIFICACIÓN</p><h2 id="routePlannerTitle">Planificar una ruta</h2><p class="small">Elegí un método, marcá el recorrido en el mapa y guardalo para otra salida.</p></div>
               </div>
               <div class="route-planner">
+                <div id="routeEditBanner" class="route-edit-banner" hidden>
+                  <div class="route-edit-copy">
+                    <strong id="routeEditTitle">Editando ruta</strong>
+                    <small>Los recorridos que ya hiciste con esta ruta conservan su distancia y su plan original.</small>
+                  </div>
+                  <button class="button button-secondary" type="button" id="routeEditCancel">Cancelar edición</button>
+                </div>
                 <div class="route-planner-fields">
                   <label class="field">Nombre de la ruta<input id="plannedRouteName" maxlength="60" placeholder="Ej. Vuelta por el parque"></label>
                   <label class="field">Actividad

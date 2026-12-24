@@ -9,6 +9,8 @@
     "setup:lan-https": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\setup-lan-https.ps1",
     "test": "node --test",
     "build": "vite build",
+    "android:resources": "node scripts/apply-android-resources.mjs",
+    "android:sync": "vite build && cap sync android && node scripts/apply-android-resources.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

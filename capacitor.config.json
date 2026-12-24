@@ -6,5 +6,8 @@
     "SystemBars": {
       "initialViewportFitValueHint": "cover"
     }
+  },
+  "android": {
+    "useLegacyBridge": true
   }
 }
