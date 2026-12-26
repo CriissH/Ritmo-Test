@@ -6864,12 +6864,25 @@ document.querySelector('#installButton').addEventListener('click', async () => {
 
 addRecipeIngredientRow();
 
+document.querySelector('#appVersion').textContent = `Versión de la app: ${__APP_BUILD__}`;
+
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((error) => {
-      showAlert(`No se pudo activar el modo sin conexión: ${error.message}`);
+  if (Capacitor.isNativePlatform()) {
+    // En la app de Android los archivos ya vienen dentro del instalador: un service worker solo agregaría una
+    // segunda copia que puede quedar pegada y mostrar una versión vieja. Se desactiva y se limpia el que haya quedado.
+    navigator.serviceWorker.getRegistrations()
+      .then((registrations) => registrations.forEach((registration) => registration.unregister()))
+      .catch(() => {});
+    window.caches?.keys()
+      .then((keys) => keys.filter((key) => key.startsWith('entrenamiento-personal-shell-')).forEach((key) => window.caches.delete(key)))
+      .catch(() => {});
+  } else {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch((error) => {
+        showAlert(`No se pudo activar el modo sin conexión: ${error.message}`);
+      });
     });
-  });
+  }
 }
 
 renderDistanceActivityOptions();

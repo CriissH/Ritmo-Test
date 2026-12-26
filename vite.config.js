@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
@@ -24,6 +25,24 @@ export default defineConfig(({ mode }) => {
       });
     },
   };
+  // Cada compilación lleva su propia versión: se muestra en Perfil y se sella en el service worker.
+  const buildDate = new Date();
+  const buildId = buildDate.toISOString().slice(0, 16).replace(/[-:T]/g, '');
+  const buildLabel = `${buildDate.toISOString().slice(0, 10)} ${buildDate.toISOString().slice(11, 16)} UTC`;
+  let serviceWorkerFile = '';
+  const serviceWorkerVersionPlugin = {
+    name: 'service-worker-build-id',
+    apply: 'build',
+    configResolved(config) {
+      serviceWorkerFile = resolve(config.root, config.build.outDir, 'sw.js');
+    },
+    closeBundle() {
+      if (!existsSync(serviceWorkerFile)) return;
+      const source = readFileSync(serviceWorkerFile, 'utf8');
+      if (!source.includes('__BUILD_ID__')) throw new Error('public/sw.js perdió el marcador __BUILD_ID__.');
+      writeFileSync(serviceWorkerFile, source.replaceAll('__BUILD_ID__', buildId));
+    },
+  };
   if (mode === 'lan-https') {
     const keyPath = fileURLToPath(new URL('./.local-ssl/server.key', import.meta.url));
     const certPath = fileURLToPath(new URL('./.local-ssl/server.crt', import.meta.url));
@@ -38,7 +57,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     server,
-    plugins: [certificateDownloadPlugin],
+    plugins: [certificateDownloadPlugin, serviceWorkerVersionPlugin],
+    define: { __APP_BUILD__: JSON.stringify(buildLabel) },
     build: {
       rollupOptions: {
         output: {
